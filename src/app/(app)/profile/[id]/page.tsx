@@ -1,6 +1,7 @@
 
 "use client"; // Added "use client" for onClick handlers
 
+import { use } from 'react';
 import Image from 'next/image';
 import { UserAvatar } from "@/components/user-avatar";
 import { PostCard } from "@/components/post-card";
@@ -17,7 +18,9 @@ import { StarRatingDisplay } from '@/components/star-rating-display';
 import { Progress } from "@/components/ui/progress";
 import type { Post } from '@/types';
 
-export default function UserProfilePage({ params }: { params: { id: string } }) {
+export default function UserProfilePage({ params: paramsProp }: { params: { id: string } }) {
+  // Unwrap the params promise as suggested by Next.js console warning
+  const params = use(paramsProp);
   const user = mockUsers.find(u => u.id === params.id);
 
   if (!user) {
