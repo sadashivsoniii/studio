@@ -26,36 +26,37 @@ import { useToast } from "@/hooks/use-toast";
 import type { User, Post } from '@/types';
 
 export default function AdminDashboardPage() {
-  const [mockUsers, setMockUsers] = useState<User[]>(initialMockUsers);
-  const [mockPosts, setMockPosts] = useState<Post[]>(initialMockPosts);
+  const [mockUsers, setMockUsers] = useState<User[]>(initialMockUsers.map(u => ({...u, isBannedDemo: false})));
+  const [mockPosts, setMockPosts] = useState<Post[]>(initialMockPosts.map(p => ({...p, isModeratedDemo: false})));
   const { toast } = useToast();
 
   const recentUsers = mockUsers.slice(0, 5);
   const recentPosts = mockPosts.slice(0, 5);
   
-  // Example: Persistently mark a user as "banned" in local state for demo
   const handleBanUser = (userId: string) => {
     setMockUsers(prevUsers => prevUsers.map(user => 
-      user.id === userId ? { ...user, bio: `${user.bio || ""} (Mock Banned)`, verified: false } : user
+      user.id === userId ? { ...user, isBannedDemo: true, verified: false } : user
     ));
     toast({
       title: "User Action (Demo)",
-      description: `User ${userId} has been marked as 'banned' in this demo. This is not a persistent change.`,
+      description: `User ${userId} has been marked as 'banned' in this demo. This is a client-side visual change only.`,
       variant: "destructive",
     });
   };
 
   const handleModeratePost = (postId: string) => {
      setMockPosts(prevPosts => prevPosts.map(post => 
-      post.id === postId ? { ...post, title: `[MODERATED] ${post.title}`, description: "Content hidden for review (Demo)." } : post
+      post.id === postId ? { ...post, isModeratedDemo: true, description: "Content hidden pending review (Demo)." } : post
     ));
     toast({
       title: "Post Action (Demo)",
-      description: `Post ${postId} has been marked for moderation in this demo. This is not a persistent change.`,
+      description: `Post ${postId} has been marked for moderation in this demo. This is a client-side visual change only.`,
     });
   }
 
-  const reportedPostsCount = mockPosts.filter(p => p.status === 'open' && Math.random() < 0.1).length;
+  // Simulate some posts being reported for demo purposes
+  const reportedPostsCount = mockPosts.filter(p => !p.isModeratedDemo && p.status === 'open' && (p.id === 'post3' || p.id === 'post7')).length;
+
 
   return (
     <div className="space-y-8">
@@ -73,7 +74,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">{mockUsers.length}</div>
             <p className="text-xs text-muted-foreground">
-              {mockUsers.filter(u=>u.verified).length} verified, {mockUsers.length - mockUsers.filter(u=>u.verified).length} unverified
+              {mockUsers.filter(u=>u.verified && !u.isBannedDemo).length} verified, {mockUsers.filter(u=>u.isBannedDemo).length} banned (demo)
             </p>
           </CardContent>
         </Card>
@@ -144,7 +145,7 @@ export default function AdminDashboardPage() {
                     </TableCell>
                     <TableCell>{user.postalCode}</TableCell>
                     <TableCell>
-                      {user.bio?.includes("(Mock Banned)") ? (
+                      {user.isBannedDemo ? (
                          <Badge variant="destructive"><Ban className="h-3 w-3 mr-1"/>Banned (Demo)</Badge>
                       ) : user.verified ? 
                         <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white"><CheckCircle className="h-3 w-3 mr-1"/>Verified</Badge> : 
@@ -157,7 +158,7 @@ export default function AdminDashboardPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" disabled={user.bio?.includes("(Mock Banned)")}>
+                          <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" disabled={user.isBannedDemo}>
                             <Ban className="h-3 w-3"/>
                           </Button>
                         </AlertDialogTrigger>
@@ -165,7 +166,7 @@ export default function AdminDashboardPage() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Ban User (Demo)</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to ban {user.name}? This action is for demonstration and will not persist.
+                              Are you sure you want to ban {user.name}? This action is for demonstration and will only visually update the user's status on this page. It will not persist.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -206,11 +207,12 @@ export default function AdminDashboardPage() {
                   <TableRow key={post.id}>
                     <TableCell className="font-medium truncate max-w-[150px] sm:max-w-xs">
                        <Link href={`/post/${post.id}`} className="hover:underline" passHref>
-                        {post.title}
+                        {post.isModeratedDemo ? `[MODERATED] ${post.title}` : post.title}
                        </Link>
+                       {post.isModeratedDemo && <p className="text-xs text-muted-foreground">{post.description}</p>}
                     </TableCell>
                     <TableCell><Badge variant={post.type === 'offer' ? 'default' : 'secondary'} className="capitalize">{post.type}</Badge></TableCell>
-                    <TableCell>{post.user?.name || 'N/A'}</TableCell>
+                    <TableCell>{mockUsers.find(u => u.id === post.userId)?.name || 'N/A'}</TableCell>
                     <TableCell className="text-xs">{format(new Date(post.createdAt), "PP")}</TableCell>
                     <TableCell className="text-right space-x-1">
                        <Button variant="outline" size="sm" asChild>
@@ -218,7 +220,7 @@ export default function AdminDashboardPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                           <Button variant="outline" size="sm" className="text-yellow-600 hover:bg-yellow-500/10" disabled={post.title.startsWith("[MODERATED]")}>
+                           <Button variant="outline" size="sm" className="text-yellow-600 hover:bg-yellow-500/10" disabled={post.isModeratedDemo}>
                             <AlertTriangle className="h-3 w-3"/>
                           </Button>
                         </AlertDialogTrigger>
@@ -226,7 +228,7 @@ export default function AdminDashboardPage() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Moderate Post (Demo)</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to moderate this post: "{post.title}"? This action is for demonstration.
+                              Are you sure you want to moderate this post: "{post.title}"? This action is for demonstration and will visually update the post on this page. It will not persist.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -248,9 +250,11 @@ export default function AdminDashboardPage() {
       </section>
        <CardFooter className="text-center block pt-6">
            <p className="text-sm text-muted-foreground">
-            Full admin functionalities require backend integration. Current actions are for UI demonstration only.
+            Full admin functionalities require backend integration. Current actions are for UI demonstration only and do not persist.
           </p>
         </CardFooter>
     </div>
   );
 }
+
+    

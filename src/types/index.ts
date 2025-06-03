@@ -12,6 +12,7 @@ export type User = {
   verified?: boolean;
   averageRating?: number;
   reviewCount?: number;
+  isBannedDemo?: boolean; // For client-side admin demo
 };
 
 export type PostType = 'request' | 'offer';
@@ -46,6 +47,7 @@ export type Post = {
   user?: User; 
   status?: 'open' | 'in-progress' | 'completed' | 'cancelled';
   scheduledTime?: string; 
+  isModeratedDemo?: boolean; // For client-side admin demo
 };
 
 export type Review = {
@@ -66,3 +68,5 @@ export type NavItem = {
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
 };
+
+    
