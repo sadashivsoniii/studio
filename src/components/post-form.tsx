@@ -28,7 +28,8 @@ const postFormSchema = z.object({
   category: z.custom<Category>((val) => categories.includes(val as Category), {
     message: "Invalid category selected.",
   }).optional(),
-  postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters."),
+  postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters.").optional(), // Made postalCode optional to match image implicitly
+  compensation: z.string().optional(),
   scheduledTime: z.date().optional(),
 });
 
@@ -52,7 +53,7 @@ function DatePicker({ date, setDate, className }: DatePickerProps) {
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {date ? format(date, "PPP") : <span>Pick a date</span>}
+          {date ? format(date, "PPP") : <span>dd-mm-yyyy</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
@@ -61,6 +62,7 @@ function DatePicker({ date, setDate, className }: DatePickerProps) {
           selected={date}
           onSelect={setDate}
           initialFocus
+          disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))} // Disable past dates
         />
       </PopoverContent>
     </Popover>
@@ -84,17 +86,22 @@ export function PostForm() {
       description: "",
       type: initialType && ["request", "offer"].includes(initialType) ? initialType : undefined,
       category: initialCategory && categories.includes(initialCategory) ? initialCategory : undefined,
-      postalCode: "",
+      postalCode: "", // Default to empty, user will fill if needed
+      compensation: "",
     },
   });
 
+  const selectedType = form.watch("type");
+
   useEffect(() => {
+    // Reset form when query params change, useful if navigating from AI suggestions
     form.reset({
       title: searchParams.get("title") || "",
       description: "",
-      type: (searchParams.get("type") as "request" | "offer" | undefined) || undefined,
+      type: (searchParams.get("type") as "request" | "offer" | undefined) || form.getValues("type") || undefined,
       category: (searchParams.get("category") as Category | undefined) || undefined,
       postalCode: "",
+      compensation: "",
       scheduledTime: undefined,
     });
   }, [searchParams, form]);
@@ -104,7 +111,9 @@ export function PostForm() {
     setIsLoading(true);
     const submissionData: CreatePostInput = {
       ...data,
-      category: data.category || undefined, // Ensure category is string or undefined
+      category: data.category || undefined,
+      postalCode: data.postalCode || "N/A", // Provide a default if postal code becomes truly optional from user perspective
+      compensation: data.compensation || undefined,
       scheduledTime: data.scheduledTime ? data.scheduledTime.toISOString() : undefined,
     };
     
@@ -115,7 +124,7 @@ export function PostForm() {
           title: "Post Created!",
           description: result.message,
         });
-        router.push('/'); // Redirect to homepage after successful post creation
+        router.push(result.postId ? `/post/${result.postId}` : '/'); // Redirect to the new post or homepage
       } else {
         toast({
           title: "Error Creating Post",
@@ -135,11 +144,16 @@ export function PostForm() {
     }
   }
 
+  const handleCancel = () => {
+    form.reset();
+    // router.back(); // Alternative: navigate back
+  };
+
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-xl">
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Create a New Post</CardTitle>
-        <CardDescription>Share a request for help or offer your skills to the community.</CardDescription>
+        {/* <CardDescription>Share a request for help or offer your skills to the community.</CardDescription> */}
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -148,19 +162,28 @@ export function PostForm() {
               control={form.control}
               name="type"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Post Type</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select if this is a request or an offer" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="request">Request (I need help)</SelectItem>
-                      <SelectItem value="offer">Offer (I can help)</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <FormItem className="space-y-3">
+                  {/* <FormLabel>I want to...</FormLabel> */}
+                  <FormControl>
+                    <div className="grid grid-cols-2 gap-2">
+                       <Button
+                        type="button"
+                        variant={selectedType === "request" ? "default" : "outline"}
+                        onClick={() => form.setValue("type", "request", { shouldValidate: true })}
+                        className="w-full h-12 text-base"
+                      >
+                        Request Help
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={selectedType === "offer" ? "default" : "outline"}
+                        onClick={() => form.setValue("type", "offer", { shouldValidate: true })}
+                        className="w-full h-12 text-base"
+                      >
+                        Offer Help
+                      </Button>
+                    </div>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -172,9 +195,31 @@ export function PostForm() {
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Need help with garden weeding" {...field} />
+                    <Input placeholder="E.g., Math Tutor Needed" {...field} />
                   </FormControl>
-                  <FormDescription>A short, clear title for your post.</FormDescription>
+                  {/* <FormDescription>A short, clear title for your post.</FormDescription> */}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {categories.map(cat => (
+                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -186,69 +231,59 @@ export function PostForm() {
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Provide more details about your request or offer..." className="min-h-[120px]" {...field} />
+                    <Textarea placeholder="Describe what you need help with..." className="min-h-[120px]" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Category (Optional)</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {categories.map(cat => (
-                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="postalCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Postal Code</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., 90210" {...field} />
-                    </FormControl>
-                    <FormDescription>This helps match you with local neighbors.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="compensation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Compensation (optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="E.g., ₹300 per hour, or 'Free'" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
              <FormField
               control={form.control}
               name="scheduledTime"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Preferred Date (Optional)</FormLabel>
-                    <DatePicker date={field.value} setDate={field.onChange} />
-                  <FormDescription>
-                    Select a date if this task needs to be done on a specific day.
-                  </FormDescription>
+                  <FormLabel>When do you need this? (optional)</FormLabel>
+                  <DatePicker date={field.value} setDate={field.onChange} />
                   <FormMessage />
                 </FormItem>
               )}
             />
+            {/* Removed Postal Code from direct view based on image simplicity, will be collected elsewhere or made less prominent */}
+            {/* <FormField
+              control={form.control}
+              name="postalCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Your Postal Code</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., 90210" {...field} />
+                  </FormControl>
+                  <FormDescription>This helps match you with local neighbors.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            /> */}
           </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+          <CardFooter className="flex justify-end gap-2 pt-8">
+            <Button type="button" variant="outline" onClick={handleCancel} disabled={isLoading}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isLoading || !selectedType}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? "Submitting..." : "Submit Post"}
+              {isLoading ? "Posting..." : "Post"}
             </Button>
           </CardFooter>
         </form>

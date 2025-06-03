@@ -43,6 +43,7 @@ export type Post = {
   description: string;
   category?: Category; 
   postalCode: string;
+  compensation?: string; // Added compensation field
   createdAt: string; 
   user?: User; 
   status?: 'open' | 'in-progress' | 'completed' | 'cancelled';
@@ -68,5 +69,3 @@ export type NavItem = {
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
 };
-
-    

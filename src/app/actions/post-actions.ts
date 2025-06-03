@@ -12,7 +12,8 @@ export interface CreatePostInput {
   description: string;
   type: 'request' | 'offer';
   category?: string;
-  postalCode: string;
+  postalCode: string; // Keep postalCode, might be auto-filled or set from user profile
+  compensation?: string; // Added compensation field
   scheduledTime?: string; // ISO string or undefined
   // userId will be needed from auth in a real app
 }
@@ -43,8 +44,11 @@ export async function createPostAction(data: CreatePostInput): Promise<CreatePos
   revalidatePath('/');
   revalidatePath('/requests');
   revalidatePath('/offers');
+  revalidatePath(`/post/${mockPostId}`); // Revalidate the new post's page
   // Note: For dynamic paths like /post/[id], revalidation is more complex or might be handled by redirecting.
-  // For this demo, we'll redirect to home.
+  
+  // Instead of direct redirect here, return success and postId. Let client handle redirect.
+  // redirect(`/post/${mockPostId}`); // Redirect to the newly created post
 
   return {
     success: true,
