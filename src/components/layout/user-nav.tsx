@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -12,17 +13,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { mockUsers } from '@/lib/mock-data'; // Using mock user for display
-import { User as UserIcon, LogOut, Settings, LayoutDashboard } from 'lucide-react';
+import { mockUsers } from '@/lib/mock-data'; 
+import { User as UserIcon, LogOut, Settings, LayoutDashboard, ShieldCheck } from 'lucide-react';
 
-// For MVP, we'll use a mock logged-in user.
-// In a real app, this would come from an auth context.
 const currentUser = mockUsers[0]; 
+const isAdmin = currentUser?.id === 'user1'; // Example: Make Alice (user1) an admin
 
 export function UserNav() {
   if (!currentUser) {
+    // This case should ideally be handled by the header showing a Login button
+    // For safety, return null or a login prompt if somehow rendered without a user
     return (
-      <Link href="/login">
+       <Link href="/login">
         <Button variant="outline">Login</Button>
       </Link>
     );
@@ -65,8 +67,16 @@ export function UserNav() {
               <span>Profile</span>
             </DropdownMenuItem>
           </Link>
+          {isAdmin && (
+            <Link href="/admin" passHref>
+              <DropdownMenuItem>
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                <span>Admin Panel</span>
+              </DropdownMenuItem>
+            </Link>
+          )}
           <Link href="/dashboard" passHref>
-             <DropdownMenuItem disabled>
+             <DropdownMenuItem disabled> {/* Keeping dashboard disabled for now */}
               <LayoutDashboard className="mr-2 h-4 w-4" />
               <span>Dashboard</span>
             </DropdownMenuItem>

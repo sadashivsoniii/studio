@@ -1,4 +1,6 @@
 
+"use client"; // Added "use client" for onClick handlers
+
 import Image from 'next/image';
 import { UserAvatar } from "@/components/user-avatar";
 import { PostCard } from "@/components/post-card";
@@ -8,11 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { mockUsers, mockPosts, mockReviews } from "@/lib/mock-data";
-import { Mail, MapPin, CheckCircle, Zap, Star, Download } from "lucide-react"; // Added Download
+import { Mail, MapPin, CheckCircle, Zap, Star, Download } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { StarRatingDisplay } from '@/components/star-rating-display';
 import { Progress } from "@/components/ui/progress";
+import type { Post } from '@/types';
 
 export default function UserProfilePage({ params }: { params: { id: string } }) {
   const user = mockUsers.find(u => u.id === params.id);
@@ -27,6 +30,19 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
 
   const userPosts = mockPosts.filter(post => post.userId === user.id);
   const userReviewsReceived = mockReviews.filter(review => review.revieweeId === user.id);
+
+  const handleDownloadHistory = () => {
+    const userPostsHistory = mockPosts.filter(p => p.userId === user?.id);
+    const dataStr = JSON.stringify(userPostsHistory, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+
+    const exportFileDefaultName = `${user?.name?.replace(/\s+/g, '_').toLowerCase() || 'user'}_post_history.json`;
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+  };
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -57,7 +73,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                 {user.verified && (
                   <>
                     <span className="hidden sm:inline">&bull;</span>
-                    <Badge variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90 text-xs">
+                    <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-xs text-white">
                       <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
                       Verified User
                     </Badge>
@@ -75,7 +91,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
               <Button variant="outline" disabled className="w-full md:w-auto shrink-0"> 
                 <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
               </Button>
-              <Button variant="outline" disabled className="w-full md:w-auto shrink-0">
+              <Button variant="outline" onClick={handleDownloadHistory} className="w-full md:w-auto shrink-0">
                 <Download className="mr-2 h-4 w-4" />
                 Download History
               </Button>
@@ -94,7 +110,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                 </div>
                 <span className="text-primary font-semibold">{(user.completionRate * 100).toFixed(0)}%</span>
               </div>
-              <Progress value={user.completionRate * 100} className="h-2" />
+              <Progress value={user.completionRate * 100} className="h-2 bg-primary/30 [&>div]:bg-primary" />
               <p className="text-xs text-muted-foreground mt-1">Based on successfully completed tasks.</p>
             </div>
           )}
