@@ -4,12 +4,13 @@ import { AiSuggestions } from "@/components/ai-suggestions";
 import { PostCard } from "@/components/post-card";
 import { Button } from "@/components/ui/button";
 import { mockPosts, mockUsers } from "@/lib/mock-data";
-import { PlusCircle, Users, Search, Handshake, ChevronDown } from "lucide-react";
+import { PlusCircle, Users, Search, Handshake, ChevronDown, Lightbulb } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { categories as allCategories } from "@/types";
+import { categories as allCategoriesWithIcons, categoryMap, type Category as CategoryName } from "@/types";
 import type { Post } from "@/types";
+import { CategoryCard } from "@/components/category-card"; // Import the new component
 
 export default function HomePage() {
   // Data for "Nearby Requests" - first 3 posts of type 'request'
@@ -21,10 +22,12 @@ export default function HomePage() {
   // In a real app, this would come from user profile or geolocation
   const currentUserPostalCode = mockUsers[0]?.postalCode || "90210";
 
+  const popularCategories = allCategoriesWithIcons.slice(0, 8); // Display first 8 categories for this section
+
 
   return (
     <div className="space-y-12 md:space-y-16">
-      {/* Hero Section - Unchanged from previous version unless specified */}
+      {/* Hero Section */}
       <section className="relative text-center py-16 md:py-24 rounded-xl bg-gradient-to-br from-primary/10 via-background to-accent/10 shadow-xl overflow-hidden">
         <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "url('/grid-pattern.svg')" }}></div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 z-10">
@@ -43,7 +46,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* AI Suggestions - Unchanged */}
+      {/* Browse by Category Section */}
+      <section className="py-12 md:py-16">
+        <div className="text-center mb-10 md:mb-12">
+          <h2 className="text-3xl sm:text-4xl font-semibold font-headline mb-3">
+            Browse by <span className="bg-gradient-to-r from-blue-500 via-primary to-purple-600 bg-clip-text text-transparent">Category</span>
+          </h2>
+          <p className="text-md sm:text-lg text-muted-foreground max-w-xl mx-auto">
+            Find help or offer your skills in these popular categories
+          </p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+          {popularCategories.map((category) => (
+            <CategoryCard key={category.name} category={category} />
+          ))}
+        </div>
+         <div className="text-center mt-10">
+            <Button variant="outline" asChild>
+                <Link href="/categories">View All Categories &rarr;</Link>
+            </Button>
+        </div>
+      </section>
+
+      {/* AI Suggestions */}
       <section>
         <AiSuggestions />
       </section>
@@ -62,8 +87,8 @@ export default function HomePage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {allCategories.map(cat => (
-                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                {allCategoriesWithIcons.map(cat => (
+                  <SelectItem key={cat.name} value={cat.name}>{cat.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -119,7 +144,7 @@ export default function HomePage() {
       </section>
 
 
-      {/* How It Works Section - Unchanged unless specified */}
+      {/* How It Works Section */}
       <section className="py-16 md:py-20 bg-card rounded-xl shadow-xl">
         <h2 className="text-3xl sm:text-4xl font-semibold font-headline text-center mb-12 md:mb-16">How It Works</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center px-4 sm:px-6">
@@ -180,3 +205,4 @@ export default function HomePage() {
     </div>
   );
 }
+
