@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { useState, useMemo } from "react";
-import type { Post, Category } from "@/types";
+import type { Post, CategoryInfo } from "@/types"; // Changed Category to CategoryInfo
 import { categories as allCategories } from "@/types";
 
 export default function RequestsPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<Category | "all">("all");
+  const [selectedCategory, setSelectedCategory] = useState<string | "all">("all"); // Category name is a string
 
   const requests = useMemo(() => {
     return mockPosts.filter(post => post.type === 'request');
@@ -45,7 +45,7 @@ export default function RequestsPage() {
           />
            <Select 
             value={selectedCategory}
-            onValueChange={(value) => setSelectedCategory(value as Category | "all")}
+            onValueChange={(value) => setSelectedCategory(value as string | "all")}
           >
             <SelectTrigger className="w-full sm:w-[200px]">
               <SelectValue placeholder="Filter by category" />
@@ -53,7 +53,7 @@ export default function RequestsPage() {
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
               {allCategories.map(cat => (
-                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                <SelectItem key={cat.name} value={cat.name}>{cat.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -75,4 +75,3 @@ export default function RequestsPage() {
     </div>
   );
 }
-
