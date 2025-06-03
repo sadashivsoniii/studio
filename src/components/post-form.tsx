@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { createPostAction, type CreatePostInput } from '@/app/actions/post-actions';
 
 const postFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be at most 100 characters."),
@@ -88,13 +89,12 @@ export function PostForm() {
   });
 
   useEffect(() => {
-    // Reset form if query params change, e.g., user navigates to this page again with different params
     form.reset({
       title: searchParams.get("title") || "",
-      description: "", // Keep description empty unless specified
+      description: "",
       type: (searchParams.get("type") as "request" | "offer" | undefined) || undefined,
       category: (searchParams.get("category") as Category | undefined) || undefined,
-      postalCode: "", // Keep postalCode empty unless specified
+      postalCode: "",
       scheduledTime: undefined,
     });
   }, [searchParams, form]);
@@ -102,20 +102,37 @@ export function PostForm() {
 
   async function onSubmit(data: PostFormValues) {
     setIsLoading(true);
-    const submissionData = {
+    const submissionData: CreatePostInput = {
       ...data,
+      category: data.category || undefined, // Ensure category is string or undefined
       scheduledTime: data.scheduledTime ? data.scheduledTime.toISOString() : undefined,
     };
-    console.log(submissionData); 
     
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    setIsLoading(false);
-    toast({
-      title: "Post Created!",
-      description: `Your ${data.type} "${data.title}" has been successfully posted.`,
-    });
-    router.push('/'); 
+    try {
+      const result = await createPostAction(submissionData);
+      if (result.success) {
+        toast({
+          title: "Post Created!",
+          description: result.message,
+        });
+        router.push('/'); // Redirect to homepage after successful post creation
+      } else {
+        toast({
+          title: "Error Creating Post",
+          description: result.message,
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Failed to submit post:", error);
+      toast({
+        title: "Submission Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
