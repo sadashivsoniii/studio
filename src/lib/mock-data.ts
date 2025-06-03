@@ -1,8 +1,7 @@
 
-import type { User, Post, Review, Category } from '@/types';
-import { categories as appCategories } from '@/types'; // Ensure consistent categories
+import type { User, Post, Review, Category, Sentiment } from '@/types';
+import { categories as appCategories } from '@/types'; 
 
-// Initial User Data (without averageRating and reviewCount yet)
 const baseUsers: Omit<User, 'averageRating' | 'reviewCount'>[] = [
   {
     id: 'user1',
@@ -40,56 +39,71 @@ export const mockReviews: Review[] = [
   {
     id: 'review1',
     postId: 'post5', 
-    reviewerId: 'user1', // Alice reviews Bob
-    revieweeId: 'user2', // Bob is reviewed
+    reviewerId: 'user1', 
+    revieweeId: 'user2', 
     rating: 5,
     comment: 'Bob was super helpful and his tools were in great condition! Highly recommend.',
     createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), 
     reviewer: baseUsers.find(u => u.id === 'user1'),
+    sentiment: 'positive',
   },
   {
     id: 'review2',
     postId: 'post5',
-    reviewerId: 'user3', // Charlie reviews Bob
-    revieweeId: 'user2', // Bob is reviewed
+    reviewerId: 'user3', 
+    revieweeId: 'user2', 
     rating: 4,
     comment: 'Great service, Bob was friendly. The saw was a bit old but worked fine.',
     createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(), 
     reviewer: baseUsers.find(u => u.id === 'user3'),
+    sentiment: 'positive',
   },
   {
     id: 'review3',
-    postId: 'post1', // Alice's gardening offer
-    reviewerId: 'user2', // Bob reviews Alice
-    revieweeId: 'user1', // Alice is reviewed
+    postId: 'post1', 
+    reviewerId: 'user2', 
+    revieweeId: 'user1', 
     rating: 4.5,
     comment: 'Alice did a wonderful job with the garden. Very knowledgeable.',
     createdAt: new Date(Date.now() - 86400000 * 1.5).toISOString(),
     reviewer: baseUsers.find(u => u.id === 'user2'),
+    sentiment: 'positive',
   },
   {
     id: 'review4',
-    postId: 'post3', // Charlie's grocery request
-    reviewerId: 'user1', // Alice reviews Charlie
-    revieweeId: 'user3', // Charlie is reviewed
+    postId: 'post3', 
+    reviewerId: 'user1', 
+    revieweeId: 'user3', 
     rating: 5,
     comment: 'Charlie was very clear with his request, made the grocery pickup easy!',
     createdAt: new Date(Date.now() - 86400000 * 0.2).toISOString(),
     reviewer: baseUsers.find(u => u.id === 'user1'),
+    sentiment: 'positive',
   },
    {
     id: 'review5',
-    postId: 'post2', // Bob's fan repair offer
-    reviewerId: 'user1', // Alice reviews Bob
-    revieweeId: 'user2', // Bob is reviewed
+    postId: 'post2', 
+    reviewerId: 'user1', 
+    revieweeId: 'user2', 
     rating: 4.2,
     comment: 'Bob fixed my fan quickly. Professional service.',
     createdAt: new Date(Date.now() - 86400000 * 0.8).toISOString(),
     reviewer: baseUsers.find(u => u.id === 'user1'),
+    sentiment: 'positive',
+  },
+  {
+    id: 'review6',
+    postId: 'post7', 
+    reviewerId: 'user2', 
+    revieweeId: 'user3', 
+    rating: 2,
+    comment: 'Charlie was late and the couch was heavier than described. Not a great experience.',
+    createdAt: new Date(Date.now() - 86400000 * 0.1).toISOString(),
+    reviewer: baseUsers.find(u => u.id === 'user2'),
+    sentiment: 'negative',
   }
 ];
 
-// Calculate average ratings and review counts
 export const mockUsers: User[] = baseUsers.map(user => {
   const reviewsForUser = mockReviews.filter(review => review.revieweeId === user.id);
   const reviewCount = reviewsForUser.length;
@@ -115,7 +129,7 @@ export const mockPosts: Post[] = [
     description: 'I can help with weeding, planting, and general garden maintenance on Saturdays.',
     category: 'Gardening',
     postalCode: '90210',
-    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 days ago
+    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(), 
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'open',
   },
@@ -127,7 +141,7 @@ export const mockPosts: Post[] = [
     description: 'Experienced in fixing and installing ceiling fans. Tools provided.',
     category: 'Repairs',
     postalCode: '90211',
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), // 1 day ago
+    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), 
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
   },
@@ -151,10 +165,10 @@ export const mockPosts: Post[] = [
     description: 'Need someone to walk my medium-sized dog, Sparky, twice a week.',
     category: 'Pet Care',
     postalCode: '90210',
-    createdAt: new Date(Date.now() - 86400000 * 3).toISOString(), // 3 days ago
+    createdAt: new Date(Date.now() - 86400000 * 3).toISOString(), 
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'in-progress',
-    scheduledTime: new Date(Date.now() + 86400000 * 2).toISOString(), // Scheduled 2 days from now
+    scheduledTime: new Date(Date.now() + 86400000 * 2).toISOString(), 
   },
   {
     id: 'post5',
@@ -164,7 +178,7 @@ export const mockPosts: Post[] = [
     description: 'Have a power drill and a circular saw available for neighbors to borrow.',
     category: 'Tool Lending',
     postalCode: '90211',
-    createdAt: new Date(Date.now() - 86400000 * 5).toISOString(), // 5 days ago
+    createdAt: new Date(Date.now() - 86400000 * 5).toISOString(), 
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'completed',
   },

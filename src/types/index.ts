@@ -1,12 +1,14 @@
 
+import type { Sentiment } from "@/ai/flows/analyze-sentiment-flow"; // Import Sentiment type
+
 export type User = {
   id: string;
   name: string;
   avatarUrl?: string;
-  dataAiHint?: string; // Added from user-avatar.tsx usage
+  dataAiHint?: string; 
   postalCode: string;
   bio?: string;
-  completionRate?: number; // e.g., 0.95 for 95%
+  completionRate?: number; 
   verified?: boolean;
   averageRating?: number;
   reviewCount?: number;
@@ -40,10 +42,10 @@ export type Post = {
   description: string;
   category?: Category; 
   postalCode: string;
-  createdAt: string; // ISO date string
-  user?: User; // Optionally populated
+  createdAt: string; 
+  user?: User; 
   status?: 'open' | 'in-progress' | 'completed' | 'cancelled';
-  scheduledTime?: string; // ISO date string for scheduled tasks
+  scheduledTime?: string; 
 };
 
 export type Review = {
@@ -51,10 +53,11 @@ export type Review = {
   postId: string;
   reviewerId: string;
   revieweeId: string;
-  rating: number; // 1-5 stars
+  rating: number; 
   comment: string;
-  createdAt: string; // ISO date string
-  reviewer?: User; // Optionally populated
+  createdAt: string; 
+  reviewer?: User; 
+  sentiment?: Sentiment; // Added sentiment field
 };
 
 export type NavItem = {

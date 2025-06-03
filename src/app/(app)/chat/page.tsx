@@ -1,58 +1,132 @@
 
+"use client";
+
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageSquare, Send } from "lucide-react";
-import Link from "next/link";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Send, User, Bot } from "lucide-react"; // Added User and Bot icons
+import { mockUsers } from '@/lib/mock-data'; // For mock user data
+
+interface ChatMessage {
+  id: string;
+  text: string;
+  sender: 'user' | 'other';
+  avatar?: string;
+  name?: string;
+  timestamp: string;
+}
+
+const otherUser = mockUsers.find(u => u.id === 'user1'); // Mock conversation with Alice
+const currentUser = mockUsers.find(u => u.id === 'user2'); // Mock current user as Bob
 
 export default function ChatPage() {
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    { id: '1', text: "Hi Bob! I saw your offer for gardening help. Are you available next Saturday?", sender: 'other', avatar: otherUser?.avatarUrl, name: otherUser?.name.split(' ')[0], timestamp: "10:30 AM" },
+    { id: '2', text: "Hey Alice! Yes, Saturday works for me. What time were you thinking?", sender: 'user', avatar: currentUser?.avatarUrl, name: "You", timestamp: "10:32 AM" },
+  ]);
+  const [inputValue, setInputValue] = useState('');
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim()) return;
+    const newMessage: ChatMessage = {
+      id: Date.now().toString(),
+      text: inputValue,
+      sender: 'user',
+      avatar: currentUser?.avatarUrl,
+      name: "You",
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    setMessages(prev => [...prev, newMessage]);
+    setInputValue('');
+
+    // Mock reply for demonstration
+    setTimeout(() => {
+      const replyMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        text: "Okay, sounds good!",
+        sender: 'other',
+        avatar: otherUser?.avatarUrl,
+        name: otherUser?.name.split(' ')[0],
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      setMessages(prev => [...prev, replyMessage]);
+    }, 1000);
+  };
+
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      const scrollElement = scrollAreaRef.current.querySelector('div > div'); // Target the inner div for scrolling
+      if (scrollElement) {
+        scrollElement.scrollTop = scrollElement.scrollHeight;
+      }
+    }
+  }, [messages]);
+
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4">
-      <Card className="w-full max-w-2xl shadow-xl">
-        <CardHeader className="text-center">
-          <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit mb-4">
-            <MessageSquare className="h-12 w-12 text-primary" />
+      <Card className="w-full max-w-2xl shadow-xl flex flex-col h-[70vh]">
+        <CardHeader className="text-center border-b">
+           <div className="flex items-center space-x-3 mb-2 justify-center">
+            <Avatar>
+                <AvatarImage src={otherUser?.avatarUrl} alt={otherUser?.name} data-ai-hint={otherUser?.dataAiHint || "profile person"} />
+                <AvatarFallback>{otherUser?.name?.charAt(0) || 'N'}</AvatarFallback>
+            </Avatar>
+            <div>
+                <CardTitle className="font-headline text-xl text-left">{otherUser?.name || "Neighbor"}</CardTitle>
+                <CardDescription className="text-xs text-left text-green-600">Online</CardDescription>
+            </div>
           </div>
-          <CardTitle className="font-headline text-3xl">Neighborly Chat</CardTitle>
-          <CardDescription className="text-md">
-            Connect and communicate directly with your neighbors.
-          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="h-64 overflow-y-auto p-4 border rounded-md bg-muted/30 space-y-4">
-            {/* Placeholder for chat messages */}
-            <div className="flex justify-start">
-              <div className="bg-secondary p-3 rounded-lg max-w-[70%]">
-                <p className="text-sm font-semibold">Alice W.</p>
-                <p className="text-sm">Hi Bob! I saw your offer for gardening help. Are you available next Saturday?</p>
-                <p className="text-xs text-muted-foreground mt-1 text-right">10:30 AM</p>
-              </div>
+        <CardContent className="flex-grow overflow-hidden p-0">
+          <ScrollArea className="h-full p-4 sm:p-6" ref={scrollAreaRef}>
+            <div className="space-y-4">
+              {messages.map((msg) => (
+                <div key={msg.id} className={`flex items-end gap-2 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  {msg.sender === 'other' && (
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={msg.avatar} alt={msg.name} data-ai-hint="profile person" />
+                      <AvatarFallback>{msg.name?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                  )}
+                  <div className={`max-w-[70%] p-3 rounded-lg shadow-sm ${msg.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
+                    <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
+                    <p className={`text-xs mt-1 ${msg.sender === 'user' ? 'text-primary-foreground/70 text-right' : 'text-muted-foreground text-left'}`}>{msg.timestamp}</p>
+                  </div>
+                   {msg.sender === 'user' && (
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={msg.avatar} alt={msg.name} data-ai-hint="profile person"/>
+                      <AvatarFallback>{msg.name?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                  )}
+                </div>
+              ))}
             </div>
-            <div className="flex justify-end">
-              <div className="bg-primary text-primary-foreground p-3 rounded-lg max-w-[70%]">
-                <p className="text-sm font-semibold">You (Bob B.)</p>
-                <p className="text-sm">Hey Alice! Yes, Saturday works for me. What time were you thinking?</p>
-                 <p className="text-xs text-primary-foreground/80 mt-1 text-right">10:32 AM</p>
-              </div>
-            </div>
-             <div className="text-center text-sm text-muted-foreground py-2">
-              Feature under active development. Real-time messaging coming soon!
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Input placeholder="Type your message..." className="flex-grow" disabled />
-            <Button disabled>
+          </ScrollArea>
+        </CardContent>
+        <CardFooter className="border-t p-4">
+          <form onSubmit={handleSendMessage} className="flex w-full gap-2">
+            <Input
+              placeholder="Type your message..."
+              className="flex-grow"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+            />
+            <Button type="submit" disabled={!inputValue.trim()}>
               <Send className="h-5 w-5" />
               <span className="sr-only">Send</span>
             </Button>
-          </div>
-        </CardContent>
-         <CardFooter className="text-center block">
-           <p className="text-xs text-muted-foreground">
-            Real-time chat functionality using Firebase or Socket.IO will be implemented soon.
-          </p>
+          </form>
         </CardFooter>
       </Card>
+       <p className="text-xs text-muted-foreground mt-4 text-center max-w-md">
+        This is a demo chat interface. Messages are not sent or stored. Full chat functionality coming soon.
+      </p>
     </div>
   );
 }
