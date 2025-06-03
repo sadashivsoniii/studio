@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, User, Bot } from "lucide-react"; // Added User and Bot icons
+import { Send } from "lucide-react"; // Removed User and Bot icons as they are part of AvatarFallback
 import { mockUsers } from '@/lib/mock-data'; // For mock user data
 
 interface ChatMessage {
@@ -19,13 +19,13 @@ interface ChatMessage {
   timestamp: string;
 }
 
-const otherUser = mockUsers.find(u => u.id === 'user1'); // Mock conversation with Alice
-const currentUser = mockUsers.find(u => u.id === 'user2'); // Mock current user as Bob
+const otherUser = mockUsers.find(u => u.id === 'user1'); // Mock conversation with Alice (Rahul S.)
+const currentUser = mockUsers.find(u => u.id === 'user2'); // Mock current user as Bob (Anita P.)
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: '1', text: "Hi Bob! I saw your offer for gardening help. Are you available next Saturday?", sender: 'other', avatar: otherUser?.avatarUrl, name: otherUser?.name.split(' ')[0], timestamp: "10:30 AM" },
-    { id: '2', text: "Hey Alice! Yes, Saturday works for me. What time were you thinking?", sender: 'user', avatar: currentUser?.avatarUrl, name: "You", timestamp: "10:32 AM" },
+    { id: '1', text: `Hi ${currentUser?.name?.split(' ')[0] || 'there'}! I saw your offer for gardening help. Are you available next Saturday?`, sender: 'other', avatar: otherUser?.avatarUrl, name: otherUser?.name?.split(' ')[0], timestamp: "10:30 AM" },
+    { id: '2', text: `Hey ${otherUser?.name?.split(' ')[0] || 'there'}! Yes, Saturday works for me. What time were you thinking?`, sender: 'user', avatar: currentUser?.avatarUrl, name: "You", timestamp: "10:32 AM" },
   ]);
   const [inputValue, setInputValue] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -71,15 +71,21 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4">
       <Card className="w-full max-w-2xl shadow-xl flex flex-col h-[70vh]">
-        <CardHeader className="text-center border-b">
-           <div className="flex items-center space-x-3 mb-2 justify-center">
-            <Avatar>
+        <CardHeader className="border-b">
+          <div className="flex items-center space-x-3 p-1 sm:p-2"> {/* Adjusted padding */}
+            <Avatar className="h-10 w-10">
                 <AvatarImage src={otherUser?.avatarUrl} alt={otherUser?.name} data-ai-hint={otherUser?.dataAiHint || "profile person"} />
                 <AvatarFallback>{otherUser?.name?.charAt(0) || 'N'}</AvatarFallback>
             </Avatar>
             <div>
-                <CardTitle className="font-headline text-xl text-left">{otherUser?.name || "Neighbor"}</CardTitle>
-                <CardDescription className="text-xs text-left text-green-600">Online</CardDescription>
+                <CardTitle className="font-headline text-lg">{otherUser?.name || "Neighbor"}</CardTitle>
+                <div className="flex items-center text-xs text-muted-foreground">
+                  <span className="relative flex h-2.5 w-2.5 mr-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                  </span>
+                  Online
+                </div>
             </div>
           </div>
         </CardHeader>
@@ -130,3 +136,4 @@ export default function ChatPage() {
     </div>
   );
 }
+
