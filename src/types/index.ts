@@ -43,12 +43,13 @@ export type Post = {
   description: string;
   category?: Category; 
   postalCode: string;
-  compensation?: string; // Added compensation field
+  compensation?: string;
   createdAt: string; 
   user?: User; 
   status?: 'open' | 'in-progress' | 'completed' | 'cancelled';
   scheduledTime?: string; 
   isModeratedDemo?: boolean; // For client-side admin demo
+  distanceMock?: string; // Added for mock distance display
 };
 
 export type Review = {
@@ -69,3 +70,4 @@ export type NavItem = {
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
 };
+

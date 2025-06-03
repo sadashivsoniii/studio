@@ -25,7 +25,7 @@ const baseUsers: Omit<User, 'averageRating' | 'reviewCount'>[] = [
   },
   {
     id: 'user3',
-    name: 'Charlie Brown',
+    name: 'Charlie Brown', // Will be displayed as Charlie B. in card
     avatarUrl: 'https://placehold.co/100x100.png',
     dataAiHint: 'profile child',
     postalCode: '90210',
@@ -132,6 +132,8 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 2).toISOString(), 
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'open',
+    compensation: 'Volunteer / Barter',
+    distanceMock: '1.2 km away'
   },
   {
     id: 'post2',
@@ -141,21 +143,25 @@ export const mockPosts: Post[] = [
     description: 'Experienced in fixing and installing ceiling fans. Tools provided.',
     category: 'Repairs',
     postalCode: '90211',
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), 
+    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(), // 5 hours ago
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
+    compensation: '₹2500 fixed',
+    distanceMock: '0.5 km away'
   },
   {
-    id: 'post3',
+    id: 'post3', // This post will resemble the image more closely
     userId: 'user3',
     type: 'request',
-    title: 'Need help with Grocery Pickup',
-    description: 'Looking for someone to pick up groceries for me this Wednesday afternoon.',
-    category: 'Errands',
+    title: 'Math Tutor Needed for 8th Grade',
+    description: 'Looking for someone who can help my son with algebra twice a week. Preferably someone with teaching experience.',
+    category: 'Tutoring',
     postalCode: '90210',
-    createdAt: new Date().toISOString(),
-    user: mockUsers.find(u => u.id === 'user3'),
+    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(), // 2 hours ago
+    user: mockUsers.find(u => u.id === 'user3'), // User will be Charlie B.
     status: 'open',
+    compensation: '₹300 per hour',
+    distanceMock: '0.8 km away'
   },
   {
     id: 'post4',
@@ -168,7 +174,9 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 3).toISOString(), 
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'in-progress',
-    scheduledTime: new Date(Date.now() + 86400000 * 2).toISOString(), 
+    scheduledTime: new Date(Date.now() + 86400000 * 2).toISOString(),
+    compensation: '₹150 per walk',
+    distanceMock: 'Nearby'
   },
   {
     id: 'post5',
@@ -181,6 +189,8 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 5).toISOString(), 
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'completed',
+    compensation: 'Free to borrow',
+    distanceMock: '0.3 km away'
   },
   {
     id: 'post6',
@@ -193,6 +203,7 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'open',
+    distanceMock: '1.5 km away'
   },
   {
     id: 'post7',
@@ -206,6 +217,8 @@ export const mockPosts: Post[] = [
     user: mockUsers.find(u => u.id === 'user3'),
     status: 'open',
     scheduledTime: new Date(Date.now() + 86400000 * 1.5).toISOString(),
+    compensation: 'Pizza & gratitude!',
+    distanceMock: 'Next Street'
   },
    {
     id: 'post8',
@@ -218,5 +231,8 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 6).toISOString(), 
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
+    compensation: '₹1000',
+    distanceMock: 'Walking distance'
   }
 ];
+
