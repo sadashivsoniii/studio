@@ -1,4 +1,6 @@
-import type { User, Post, Review } from '@/types';
+
+import type { User, Post, Review, Category } from '@/types';
+import { categories as appCategories } from '@/types'; // Ensure consistent categories
 
 export const mockUsers: User[] = [
   {
@@ -24,6 +26,8 @@ export const mockUsers: User[] = [
   {
     id: 'user3',
     name: 'Charlie Brown',
+    avatarUrl: 'https://placehold.co/100x100.png',
+    dataAiHint: 'profile child',
     postalCode: '90210',
     bio: 'Student offering math tutoring for K-8.',
     completionRate: 0.85,
@@ -93,17 +97,54 @@ export const mockPosts: Post[] = [
     user: mockUsers[1],
     status: 'completed',
   },
+  {
+    id: 'post6',
+    userId: 'user1',
+    type: 'offer',
+    title: 'Offering Basic Tech Support',
+    description: 'Can help with simple computer issues, software installation, or printer setup. Evenings only.',
+    category: 'Tech Help',
+    postalCode: '90210',
+    createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
+    user: mockUsers[0],
+    status: 'open',
+  },
+  {
+    id: 'post7',
+    userId: 'user3',
+    type: 'request',
+    title: 'Help Moving a Couch',
+    description: 'Need an extra pair of hands to move a couch into my apartment on Saturday morning.',
+    category: 'Moving',
+    postalCode: '90210',
+    createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(),
+    user: mockUsers[2],
+    status: 'open',
+    scheduledTime: new Date(Date.now() + 86400000 * 1.5).toISOString(),
+  },
+   {
+    id: 'post8',
+    userId: 'user2',
+    type: 'request',
+    title: 'House Cleaning before Party',
+    description: 'Looking for someone to help with general house cleaning for 2-3 hours before a party next Friday.',
+    category: 'Cleaning',
+    postalCode: '90211',
+    createdAt: new Date(Date.now() - 86400000 * 6).toISOString(), 
+    user: mockUsers[1],
+    status: 'open',
+  }
 ];
 
 export const mockReviews: Review[] = [
   {
     id: 'review1',
-    postId: 'post5', // Assuming post5 was completed
+    postId: 'post5', 
     reviewerId: 'user1',
     revieweeId: 'user2',
     rating: 5,
     comment: 'Bob was super helpful and his tools were in great condition! Highly recommend.',
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), // 1 day ago
+    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), 
     reviewer: mockUsers[0],
   },
   {
@@ -113,7 +154,7 @@ export const mockReviews: Review[] = [
     revieweeId: 'user2',
     rating: 4,
     comment: 'Great service, Bob was friendly. The saw was a bit old but worked fine.',
-    createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(), // 12 hours ago
+    createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(), 
     reviewer: mockUsers[2],
   },
 ];

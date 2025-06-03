@@ -3,6 +3,7 @@ export type User = {
   id: string;
   name: string;
   avatarUrl?: string;
+  dataAiHint?: string; // Added from user-avatar.tsx usage
   postalCode: string;
   bio?: string;
   completionRate?: number; // e.g., 0.95 for 95%
@@ -11,13 +12,31 @@ export type User = {
 
 export type PostType = 'request' | 'offer';
 
+export const categories = [
+  "Gardening", 
+  "Tutoring", 
+  "Repairs", 
+  "Errands", 
+  "Pet Care", 
+  "Tech Help", 
+  "Moving", 
+  "Cleaning",
+  "Events",
+  "Childcare",
+  "Elderly Care",
+  "Transportation",
+  "Tool Lending",
+  "Other"
+] as const;
+export type Category = typeof categories[number];
+
 export type Post = {
   id: string;
   userId: string;
   type: PostType;
   title: string;
   description: string;
-  category?: string; // e.g., "Gardening", "Tutoring", "Repairs"
+  category?: Category; 
   postalCode: string;
   createdAt: string; // ISO date string
   user?: User; // Optionally populated
@@ -42,3 +61,4 @@ export type NavItem = {
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
 };
+

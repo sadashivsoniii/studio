@@ -1,38 +1,78 @@
 
+"use client";
+
 import { PostCard } from "@/components/post-card";
 import { mockPosts } from "@/lib/mock-data";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search } from "lucide-react";
+import { useState, useMemo } from "react";
+import type { Post, Category } from "@/types";
+import { categories as allCategories } from "@/types";
 
 export default function RequestsPage() {
-  const requests = mockPosts.filter(post => post.type === 'request');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<Category | "all">("all");
+
+  const requests = useMemo(() => {
+    return mockPosts.filter(post => post.type === 'request');
+  }, []);
+
+  const filteredRequests = useMemo(() => {
+    return requests
+      .filter(post => {
+        const searchTermMatch = searchTerm === "" || 
+                               post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                               post.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                               post.postalCode.includes(searchTerm);
+        const categoryMatch = selectedCategory === "all" || post.category === selectedCategory;
+        return searchTermMatch && categoryMatch;
+      });
+  }, [requests, searchTerm, selectedCategory]);
 
   return (
     <div className="space-y-8">
       <section className="bg-card p-4 sm:p-6 rounded-lg shadow-md">
         <h1 className="text-2xl sm:text-3xl font-bold font-headline mb-2">Service Requests</h1>
         <p className="text-muted-foreground mb-4">Find neighbors who need help with various tasks.</p>
-        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-          <Input placeholder="Search requests or filter by postal code..." className="w-full sm:max-w-sm" />
-          <Button variant="outline" className="w-full sm:w-auto">
-            <Search className="h-4 w-4 mr-2" />Filter
-          </Button>
+        <div className="flex flex-col sm:flex-row gap-2 items-stretch">
+          <Input 
+            placeholder="Search requests (title, description, postal code)..." 
+            className="w-full sm:flex-grow"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+           <Select 
+            value={selectedCategory}
+            onValueChange={(value) => setSelectedCategory(value as Category | "all")}
+          >
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder="Filter by category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {allCategories.map(cat => (
+                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </section>
       
-      {requests.length > 0 ? (
+      {filteredRequests.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {requests.map((post) => (
+          {filteredRequests.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
         </div>
       ) : (
         <div className="text-center py-10 bg-card rounded-lg shadow-md">
-          <p className="text-xl text-muted-foreground">No active requests at the moment.</p>
-          <p className="text-sm text-muted-foreground mt-2">Check back later or consider posting an offer!</p>
+          <p className="text-xl text-muted-foreground">No requests match your criteria.</p>
+          <p className="text-sm text-muted-foreground mt-2">Try adjusting your search or filters.</p>
         </div>
       )}
     </div>
   );
 }
+

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,18 +12,57 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { CalendarIcon, Loader2 } from "lucide-react";
+import { useState, type HTMLAttributes } from "react";
+import { categories, type Category } from "@/types";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const postFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be at most 100 characters."),
   description: z.string().min(10, "Description must be at least 10 characters.").max(500, "Description must be at most 500 characters."),
   type: z.enum(["request", "offer"], { required_error: "You must select a post type." }),
-  category: z.string().optional(),
+  category: z.custom<Category>().optional(),
   postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters."),
+  scheduledTime: z.date().optional(),
 });
 
 type PostFormValues = z.infer<typeof postFormSchema>;
+
+interface DatePickerProps extends HTMLAttributes<HTMLDivElement> {
+  date: Date | undefined;
+  setDate: (date: Date | undefined) => void;
+}
+
+function DatePicker({ date, setDate, className }: DatePickerProps) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant={"outline"}
+          className={cn(
+            "w-full justify-start text-left font-normal",
+            !date && "text-muted-foreground",
+            className
+          )}
+        >
+          <CalendarIcon className="mr-2 h-4 w-4" />
+          {date ? format(date, "PPP") : <span>Pick a date</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0">
+        <Calendar
+          mode="single"
+          selected={date}
+          onSelect={setDate}
+          initialFocus
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 export function PostForm() {
   const { toast } = useToast();
@@ -35,16 +75,17 @@ export function PostForm() {
       title: "",
       description: "",
       postalCode: "",
-      category: "",
     },
   });
 
   async function onSubmit(data: PostFormValues) {
     setIsLoading(true);
-    // In a real app, you would send this data to your backend
-    console.log(data); 
+    const submissionData = {
+      ...data,
+      scheduledTime: data.scheduledTime ? data.scheduledTime.toISOString() : undefined,
+    };
+    console.log(submissionData); 
     
-    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     setIsLoading(false);
@@ -52,7 +93,6 @@ export function PostForm() {
       title: "Post Created!",
       description: `Your ${data.type} "${data.title}" has been successfully posted.`,
     });
-    // Redirect to homepage or the new post's page after successful submission
     router.push('/'); 
   }
 
@@ -120,9 +160,18 @@ export function PostForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category (Optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Gardening, Tutoring, Repairs" {...field} />
-                    </FormControl>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories.map(cat => (
+                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -142,6 +191,20 @@ export function PostForm() {
                 )}
               />
             </div>
+             <FormField
+              control={form.control}
+              name="scheduledTime"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Preferred Date (Optional)</FormLabel>
+                    <DatePicker date={field.value} setDate={field.onChange} />
+                  <FormDescription>
+                    Select a date if this task needs to be done on a specific day.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full" disabled={isLoading}>
@@ -154,3 +217,4 @@ export function PostForm() {
     </Card>
   );
 }
+
