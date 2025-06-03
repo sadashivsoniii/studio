@@ -33,10 +33,10 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
           <Image 
             src={`https://placehold.co/1200x300.png`}
             alt={`${user.name}'s cover photo`}
-            layout="fill"
-            objectFit="cover"
+            fill
+            className="object-cover"
             data-ai-hint="abstract background"
-            priority // Added priority for LCP
+            priority
           />
           <div className="absolute bottom-0 left-0 p-4 sm:p-6 transform translate-y-1/2">
             <UserAvatar user={user} className="h-24 w-24 sm:h-32 sm:w-32 border-4 border-card shadow-md" />

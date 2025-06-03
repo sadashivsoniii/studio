@@ -55,10 +55,10 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
              <Image 
                 src={`https://placehold.co/800x400.png`} 
                 alt={post.title} 
-                layout="fill"
-                objectFit="cover"
+                fill
+                className="object-cover"
                 data-ai-hint={post.category || "community service"}
-                priority // Added priority for LCP
+                priority
              />
           </div>
 
