@@ -4,13 +4,14 @@ import { UserAvatar } from "@/components/user-avatar";
 import { PostCard } from "@/components/post-card";
 import { ReviewCard } from "@/components/review-card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { mockUsers, mockPosts, mockReviews } from "@/lib/mock-data";
-import { Mail, MapPin, CheckCircle, Zap } from "lucide-react";
+import { Mail, MapPin, CheckCircle, Zap, Star } from "lucide-react";
 import { Button } from '@/components/ui/button';
-import Link from 'next/link'; // Added Link for consistency
+import Link from 'next/link';
+import { StarRatingDisplay } from '@/components/star-rating-display';
 
 export default function UserProfilePage({ params }: { params: { id: string } }) {
   const user = mockUsers.find(u => u.id === params.id);
@@ -24,10 +25,10 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
   }
 
   const userPosts = mockPosts.filter(post => post.userId === user.id);
-  const userReviews = mockReviews.filter(review => review.revieweeId === user.id);
+  const userReviewsReceived = mockReviews.filter(review => review.revieweeId === user.id);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <Card className="shadow-lg overflow-hidden">
         <div className="relative h-36 sm:h-48 bg-gradient-to-r from-primary/30 to-accent/30">
           <Image 
@@ -38,35 +39,45 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
             data-ai-hint="abstract background"
             priority
           />
-          <div className="absolute bottom-0 left-0 p-4 sm:p-6 transform translate-y-1/2">
+          <div className="absolute bottom-0 left-4 sm:left-6 transform translate-y-1/2">
             <UserAvatar user={user} className="h-24 w-24 sm:h-32 sm:w-32 border-4 border-card shadow-md" />
           </div>
         </div>
         
-        <CardHeader className="pt-16 sm:pt-20 pb-4">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <CardHeader className="pt-16 sm:pt-20 pb-4 px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
             <div>
               <CardTitle className="text-2xl sm:text-3xl font-bold font-headline mb-1">{user.name}</CardTitle>
-              <div className="flex items-center flex-wrap space-x-2 text-muted-foreground text-sm mb-2">
-                <MapPin className="h-4 w-4" /> 
-                <span>{user.postalCode}</span>
+              <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-muted-foreground text-sm mb-2">
+                <div className="flex items-center">
+                  <MapPin className="h-4 w-4 mr-1" /> 
+                  <span>{user.postalCode}</span>
+                </div>
                 {user.verified && (
                   <>
-                    <span className="mx-1">&bull;</span>
-                    <CheckCircle className="h-4 w-4 text-accent" />
-                    <span>Verified</span>
+                    <span className="hidden sm:inline">&bull;</span>
+                    <div className="flex items-center">
+                      <CheckCircle className="h-4 w-4 mr-1 text-accent" />
+                      <span>Verified</span>
+                    </div>
                   </>
                 )}
               </div>
+              {user.averageRating !== undefined && user.reviewCount !== undefined && user.reviewCount > 0 && (
+                <div className="flex items-center gap-2 mt-1 mb-2">
+                  <StarRatingDisplay rating={user.averageRating} size="sm" showText />
+                  <span className="text-xs text-muted-foreground">({user.reviewCount} {user.reviewCount === 1 ? "review" : "reviews"})</span>
+                </div>
+              )}
             </div>
-            <Button variant="outline" disabled className="w-full md:w-auto"> 
+            <Button variant="outline" disabled className="w-full md:w-auto shrink-0"> 
               <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
             </Button>
           </div>
           {user.bio && <p className="text-muted-foreground mt-2 text-sm sm:text-base">{user.bio}</p>}
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="px-4 sm:px-6">
           {user.completionRate && (
             <div className="flex items-center space-x-2 text-sm mb-4 p-3 bg-secondary rounded-md">
               <Zap className="h-5 w-5 text-primary" />
@@ -76,34 +87,38 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
           )}
           
           <Tabs defaultValue="activity" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-3">
-              <TabsTrigger value="activity">Activity</TabsTrigger>
-              <TabsTrigger value="reviews">Reviews ({userReviews.length})</TabsTrigger>
-              <TabsTrigger value="about" className="hidden md:inline-flex">About</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3">
+              <TabsTrigger value="activity">Activity ({userPosts.length})</TabsTrigger>
+              <TabsTrigger value="reviews">Reviews ({userReviewsReceived.length})</TabsTrigger>
+              <TabsTrigger value="about" className="hidden sm:inline-flex">About</TabsTrigger>
             </TabsList>
             <TabsContent value="activity" className="mt-6">
               <h3 className="text-xl font-semibold font-headline mb-4">Recent Posts</h3>
               {userPosts.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   {userPosts.map(post => <PostCard key={post.id} post={post} />)}
                 </div>
               ) : (
-                <p className="text-muted-foreground">This user has no posts yet.</p>
+                <p className="text-muted-foreground py-4 text-center">This user has no posts yet.</p>
               )}
             </TabsContent>
             <TabsContent value="reviews" className="mt-6">
-              <h3 className="text-xl font-semibold font-headline mb-4">Feedback</h3>
-              {userReviews.length > 0 ? (
+              <h3 className="text-xl font-semibold font-headline mb-4">Feedback Received</h3>
+              {userReviewsReceived.length > 0 ? (
                 <div className="space-y-4">
-                  {userReviews.map(review => <ReviewCard key={review.id} review={review} />)}
+                  {userReviewsReceived.map(review => <ReviewCard key={review.id} review={review} />)}
                 </div>
               ) : (
-                <p className="text-muted-foreground">This user has no reviews yet.</p>
+                <p className="text-muted-foreground py-4 text-center">This user has no reviews yet.</p>
               )}
             </TabsContent>
-            <TabsContent value="about" className="mt-6 md:block"> {/* Simpler hidden md:block */}
+            <TabsContent value="about" className="mt-6 sm:block">
                 <h3 className="text-xl font-semibold font-headline mb-4">More About {user.name.split(' ')[0]}</h3>
-                <p className="text-muted-foreground whitespace-pre-line">{user.bio || "No additional information provided."}</p>
+                <Card className="bg-secondary/50 p-4">
+                    <CardDescription className="whitespace-pre-line">
+                        {user.bio || "No additional information provided."}
+                    </CardDescription>
+                </Card>
             </TabsContent>
           </Tabs>
         </CardContent>

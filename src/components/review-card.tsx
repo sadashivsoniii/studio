@@ -1,26 +1,13 @@
+
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Review } from "@/types";
-import { Star, StarHalf } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
+import { StarRatingDisplay } from "./star-rating-display";
 
 interface ReviewCardProps {
   review: Review;
 }
-
-const renderStars = (rating: number) => {
-  const fullStars = Math.floor(rating);
-  const halfStar = rating % 1 !== 0;
-  const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-  
-  return (
-    <div className="flex items-center text-amber-400">
-      {[...Array(fullStars)].map((_, i) => <Star key={`full-${i}`} className="h-4 w-4 fill-current" />)}
-      {halfStar && <StarHalf key="half" className="h-4 w-4 fill-current" />}
-      {[...Array(emptyStars)].map((_, i) => <Star key={`empty-${i}`} className="h-4 w-4 text-gray-300" />)}
-    </div>
-  );
-};
 
 export function ReviewCard({ review }: ReviewCardProps) {
   const { reviewer } = review;
@@ -28,7 +15,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
   return (
     <Card className="shadow-sm">
       <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-center space-x-3">
             <UserAvatar user={reviewer} className="h-8 w-8" />
             <div>
@@ -38,7 +25,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
               </p>
             </div>
           </div>
-          {renderStars(review.rating)}
+          <StarRatingDisplay rating={review.rating} size="sm" />
         </div>
       </CardHeader>
       <CardContent>

@@ -8,6 +8,8 @@ export type User = {
   bio?: string;
   completionRate?: number; // e.g., 0.95 for 95%
   verified?: boolean;
+  averageRating?: number;
+  reviewCount?: number;
 };
 
 export type PostType = 'request' | 'offer';
@@ -61,4 +63,3 @@ export type NavItem = {
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
 };
-
