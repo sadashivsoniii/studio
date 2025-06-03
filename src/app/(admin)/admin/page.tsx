@@ -3,12 +3,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, FileText, ShieldAlert, BarChart3 } from "lucide-react";
-import { mockUsers, mockPosts } from "@/lib/mock-data"; // Using mock data for illustration
+import { Users, FileText, ShieldAlert, BarChart3, Eye, Ban, CheckCircle } from "lucide-react";
+import { mockUsers, mockPosts } from "@/lib/mock-data";
+import Link from "next/link";
+import { format } from 'date-fns';
+import { UserAvatar } from "@/components/user-avatar";
 
 export default function AdminDashboardPage() {
-  const recentUsers = mockUsers.slice(0, 3);
-  const recentPosts = mockPosts.slice(0, 3);
+  const recentUsers = mockUsers.slice(0, 5);
+  const recentPosts = mockPosts.slice(0, 5);
+  const reportedPostsCount = mockPosts.filter(p => p.status === 'open' && Math.random() < 0.1).length; // Mocking some "reported" posts
 
   return (
     <div className="space-y-8">
@@ -18,37 +22,41 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="shadow-md">
+        <Card className="shadow-md hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Users</CardTitle>
             <Users className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockUsers.length}</div>
-            <p className="text-xs text-muted-foreground">+ {mockUsers.filter(u=>u.verified).length} verified</p>
+            <p className="text-xs text-muted-foreground">
+              {mockUsers.filter(u=>u.verified).length} verified, {mockUsers.length - mockUsers.filter(u=>u.verified).length} unverified
+            </p>
           </CardContent>
         </Card>
-        <Card className="shadow-md">
+        <Card className="shadow-md hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
             <FileText className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{mockPosts.length}</div>
-            <p className="text-xs text-muted-foreground">{mockPosts.filter(p=>p.type === 'request').length} requests, {mockPosts.filter(p=>p.type === 'offer').length} offers</p>
+            <p className="text-xs text-muted-foreground">
+              {mockPosts.filter(p=>p.type === 'request').length} requests, {mockPosts.filter(p=>p.type === 'offer').length} offers
+            </p>
           </CardContent>
         </Card>
-        <Card className="shadow-md">
+        <Card className="shadow-md hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Reported Content</CardTitle>
             <ShieldAlert className="h-5 w-5 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0 <span className="text-destructive">(Mock)</span></div>
-            <p className="text-xs text-muted-foreground">No active reports</p>
+            <div className={`text-2xl font-bold ${reportedPostsCount > 0 ? 'text-destructive' : ''}`}>{reportedPostsCount}</div>
+            <p className="text-xs text-muted-foreground">{reportedPostsCount > 0 ? 'Require attention' : 'No active reports'}</p>
           </CardContent>
         </Card>
-         <Card className="shadow-md">
+         <Card className="shadow-md hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Platform Analytics</CardTitle>
             <BarChart3 className="h-5 w-5 text-muted-foreground" />
@@ -70,6 +78,7 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-[50px]">Avatar</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Postal Code</TableHead>
                   <TableHead>Status</TableHead>
@@ -79,19 +88,37 @@ export default function AdminDashboardPage() {
               <TableBody>
                 {recentUsers.map(user => (
                   <TableRow key={user.id}>
-                    <TableCell>{user.name}</TableCell>
+                    <TableCell>
+                      <UserAvatar user={user} className="h-8 w-8"/>
+                    </TableCell>
+                    <TableCell className="font-medium">
+                       <Link href={`/profile/${user.id}`} className="hover:underline" passHref>
+                        {user.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>{user.postalCode}</TableCell>
                     <TableCell>
-                      {user.verified ? <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white">Verified</Badge> : <Badge variant="secondary">Not Verified</Badge>}
+                      {user.verified ? 
+                        <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white"><CheckCircle className="h-3 w-3 mr-1"/>Verified</Badge> : 
+                        <Badge variant="secondary">Not Verified</Badge>
+                      }
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" disabled>View</Button>
+                    <TableCell className="text-right space-x-1">
+                      <Button variant="outline" size="sm" asChild disabled>
+                        <Link href={`/profile/${user.id}`}><Eye className="h-3 w-3"/></Link>
+                      </Button>
+                      <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" disabled>
+                        <Ban className="h-3 w-3"/>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </CardContent>
+           <CardFooter>
+            <Button variant="outline" className="w-full" disabled>View All Users</Button>
+          </CardFooter>
         </Card>
 
         <Card className="shadow-md">
@@ -103,31 +130,45 @@ export default function AdminDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
+                  <TableHead className="max-w-[150px] sm:max-w-xs">Title</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>User</TableHead>
+                  <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {recentPosts.map(post => (
                   <TableRow key={post.id}>
-                    <TableCell className="font-medium truncate max-w-xs">{post.title}</TableCell>
-                    <TableCell><Badge variant={post.type === 'offer' ? 'default' : 'secondary'}>{post.type}</Badge></TableCell>
+                    <TableCell className="font-medium truncate max-w-[150px] sm:max-w-xs">
+                       <Link href={`/post/${post.id}`} className="hover:underline" passHref>
+                        {post.title}
+                       </Link>
+                    </TableCell>
+                    <TableCell><Badge variant={post.type === 'offer' ? 'default' : 'secondary'} className="capitalize">{post.type}</Badge></TableCell>
                     <TableCell>{post.user?.name || 'N/A'}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" disabled>View</Button>
+                    <TableCell className="text-xs">{format(new Date(post.createdAt), "PP")}</TableCell>
+                    <TableCell className="text-right space-x-1">
+                       <Button variant="outline" size="sm" asChild disabled>
+                        <Link href={`/post/${post.id}`}><Eye className="h-3 w-3"/></Link>
+                      </Button>
+                       <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" disabled>
+                        <Ban className="h-3 w-3"/>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </CardContent>
+          <CardFooter>
+            <Button variant="outline" className="w-full" disabled>View All Posts</Button>
+          </CardFooter>
         </Card>
       </section>
        <CardFooter className="text-center block pt-6">
            <p className="text-sm text-muted-foreground">
-            Full admin functionalities including content moderation, user management, and analytics are planned.
+            Full admin functionalities including content moderation, user management, and analytics are planned for future development.
           </p>
         </CardFooter>
     </div>
