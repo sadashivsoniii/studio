@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -9,10 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Loader2, Lightbulb } from 'lucide-react';
+import { Loader2, Lightbulb, ArrowRight } from 'lucide-react';
 import { suggestLocalNeeds, type SuggestLocalNeedsOutput } from '@/ai/flows/suggest-local-needs';
 import { useToast } from "@/hooks/use-toast";
-
+import { useRouter } from 'next/navigation';
+import type { Category } from '@/types';
 
 const FormSchema = z.object({
   postalCode: z.string().min(3, {
@@ -27,6 +29,7 @@ export function AiSuggestions() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -61,6 +64,16 @@ export function AiSuggestions() {
     }
   }
 
+  const handleSuggestionClick = (title: string, category?: Category) => {
+    const queryParams = new URLSearchParams();
+    queryParams.set('title', title);
+    if (category) {
+      queryParams.set('category', category);
+    }
+    queryParams.set('type', 'request'); // Default to 'request' for AI suggestions
+    router.push(`/post/new?${queryParams.toString()}`);
+  };
+
   return (
     <Card className="w-full shadow-lg">
       <CardHeader>
@@ -68,7 +81,7 @@ export function AiSuggestions() {
           <Lightbulb className="h-6 w-6 text-primary" />
           <CardTitle className="font-headline">Local Need Ideas</CardTitle>
         </div>
-        <CardDescription>Enter your postal code to get AI-powered suggestions for common needs in your area.</CardDescription>
+        <CardDescription>Enter your postal code to get AI-powered suggestions for common needs in your area. Click a suggestion to start a new post!</CardDescription>
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -95,9 +108,18 @@ export function AiSuggestions() {
             {suggestions && suggestions.length > 0 && (
               <div>
                 <h4 className="font-medium mb-2 text-sm">Suggested Needs:</h4>
-                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                <ul className="space-y-2">
                   {suggestions.map((suggestion, index) => (
-                    <li key={index}>{suggestion}</li>
+                    <li key={index}>
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start text-left h-auto py-2"
+                        onClick={() => handleSuggestionClick(suggestion.title, suggestion.category)}
+                      >
+                        <span className="flex-grow">{suggestion.title} {suggestion.category && <span className="text-xs text-muted-foreground ml-1">({suggestion.category})</span>}</span>
+                        <ArrowRight className="h-4 w-4 ml-2 text-primary" />
+                      </Button>
+                    </li>
                   ))}
                 </ul>
               </div>

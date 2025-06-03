@@ -11,9 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarIcon, Loader2 } from "lucide-react";
-import { useState, type HTMLAttributes } from "react";
+import { useState, type HTMLAttributes, useEffect } from "react";
 import { categories, type Category } from "@/types";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -24,7 +24,9 @@ const postFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be at most 100 characters."),
   description: z.string().min(10, "Description must be at least 10 characters.").max(500, "Description must be at most 500 characters."),
   type: z.enum(["request", "offer"], { required_error: "You must select a post type." }),
-  category: z.custom<Category>().optional(),
+  category: z.custom<Category>((val) => categories.includes(val as Category), {
+    message: "Invalid category selected.",
+  }).optional(),
   postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters."),
   scheduledTime: z.date().optional(),
 });
@@ -67,16 +69,36 @@ function DatePicker({ date, setDate, className }: DatePickerProps) {
 export function PostForm() {
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
+
+  const initialTitle = searchParams.get("title") || "";
+  const initialCategory = searchParams.get("category") as Category | null;
+  const initialType = searchParams.get("type") as "request" | "offer" | null;
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(postFormSchema),
     defaultValues: {
-      title: "",
+      title: initialTitle,
       description: "",
+      type: initialType && ["request", "offer"].includes(initialType) ? initialType : undefined,
+      category: initialCategory && categories.includes(initialCategory) ? initialCategory : undefined,
       postalCode: "",
     },
   });
+
+  useEffect(() => {
+    // Reset form if query params change, e.g., user navigates to this page again with different params
+    form.reset({
+      title: searchParams.get("title") || "",
+      description: "", // Keep description empty unless specified
+      type: (searchParams.get("type") as "request" | "offer" | undefined) || undefined,
+      category: (searchParams.get("category") as Category | undefined) || undefined,
+      postalCode: "", // Keep postalCode empty unless specified
+      scheduledTime: undefined,
+    });
+  }, [searchParams, form]);
+
 
   async function onSubmit(data: PostFormValues) {
     setIsLoading(true);
@@ -217,4 +239,3 @@ export function PostForm() {
     </Card>
   );
 }
-
