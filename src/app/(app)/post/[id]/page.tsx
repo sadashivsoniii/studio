@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { UserAvatar } from "@/components/user-avatar";
@@ -11,7 +12,6 @@ import { format } from 'date-fns';
 
 export default function PostDetailPage({ params }: { params: { id: string } }) {
   const post = mockPosts.find(p => p.id === params.id);
-  // In a real app, fetch post data and user data
 
   if (!post) {
     return (
@@ -41,24 +41,24 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
           <Badge variant={post.type === 'offer' ? 'default' : 'secondary'} className="capitalize w-fit mb-2">
             {post.type}
           </Badge>
-          <CardTitle className="font-headline text-3xl">{post.title}</CardTitle>
-          <div className="flex items-center space-x-2 text-sm text-muted-foreground pt-1">
+          <CardTitle className="font-headline text-2xl sm:text-3xl">{post.title}</CardTitle>
+          <div className="flex flex-wrap items-center space-x-2 text-sm text-muted-foreground pt-1">
             <MapPin className="h-4 w-4" />
             <span>{post.postalCode}</span>
-            <span className="mx-1">&bull;</span>
-            <CalendarDays className="h-4 w-4" />
-            <span>Posted on {format(new Date(post.createdAt), "MMMM d, yyyy")}</span>
+            <span className="mx-1 hidden sm:inline">&bull;</span>
+            <CalendarDays className="h-4 w-4 mt-1 sm:mt-0" />
+            <span className="mt-1 sm:mt-0">Posted on {format(new Date(post.createdAt), "MMMM d, yyyy")}</span>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Placeholder image for post detail */}
-          <div className="relative h-64 w-full rounded-lg overflow-hidden bg-muted">
+          <div className="relative h-48 sm:h-64 w-full rounded-lg overflow-hidden bg-muted">
              <Image 
                 src={`https://placehold.co/800x400.png`} 
                 alt={post.title} 
                 layout="fill"
                 objectFit="cover"
                 data-ai-hint={post.category || "community service"}
+                priority // Added priority for LCP
              />
           </div>
 

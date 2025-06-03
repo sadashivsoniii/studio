@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { UserAvatar } from "@/components/user-avatar";
 import { PostCard } from "@/components/post-card";
@@ -9,10 +10,10 @@ import { Separator } from "@/components/ui/separator";
 import { mockUsers, mockPosts, mockReviews } from "@/lib/mock-data";
 import { Mail, MapPin, CheckCircle, Zap } from "lucide-react";
 import { Button } from '@/components/ui/button';
+import Link from 'next/link'; // Added Link for consistency
 
 export default function UserProfilePage({ params }: { params: { id: string } }) {
   const user = mockUsers.find(u => u.id === params.id);
-  // In a real app, you'd fetch user data based on params.id
 
   if (!user) {
     return (
@@ -28,25 +29,25 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
   return (
     <div className="space-y-8">
       <Card className="shadow-lg overflow-hidden">
-        <div className="relative h-48 bg-gradient-to-r from-primary/30 to-accent/30">
-          {/* Placeholder for a cover image */}
+        <div className="relative h-36 sm:h-48 bg-gradient-to-r from-primary/30 to-accent/30">
           <Image 
             src={`https://placehold.co/1200x300.png`}
             alt={`${user.name}'s cover photo`}
             layout="fill"
             objectFit="cover"
             data-ai-hint="abstract background"
+            priority // Added priority for LCP
           />
-          <div className="absolute bottom-0 left-0 p-6 transform translate-y-1/2">
-            <UserAvatar user={user} className="h-32 w-32 border-4 border-card shadow-md" />
+          <div className="absolute bottom-0 left-0 p-4 sm:p-6 transform translate-y-1/2">
+            <UserAvatar user={user} className="h-24 w-24 sm:h-32 sm:w-32 border-4 border-card shadow-md" />
           </div>
         </div>
         
-        <CardHeader className="pt-20 pb-4"> {/* Increased pt to accommodate avatar */}
-          <div className="flex flex-col md:flex-row justify-between items-start">
+        <CardHeader className="pt-16 sm:pt-20 pb-4">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <CardTitle className="text-3xl font-bold font-headline mb-1">{user.name}</CardTitle>
-              <div className="flex items-center space-x-2 text-muted-foreground text-sm mb-2">
+              <CardTitle className="text-2xl sm:text-3xl font-bold font-headline mb-1">{user.name}</CardTitle>
+              <div className="flex items-center flex-wrap space-x-2 text-muted-foreground text-sm mb-2">
                 <MapPin className="h-4 w-4" /> 
                 <span>{user.postalCode}</span>
                 {user.verified && (
@@ -58,9 +59,11 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                 )}
               </div>
             </div>
-            <Button variant="outline" disabled><Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}</Button>
+            <Button variant="outline" disabled className="w-full md:w-auto"> 
+              <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
+            </Button>
           </div>
-          {user.bio && <p className="text-muted-foreground mt-2">{user.bio}</p>}
+          {user.bio && <p className="text-muted-foreground mt-2 text-sm sm:text-base">{user.bio}</p>}
         </CardHeader>
 
         <CardContent>
@@ -98,7 +101,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                 <p className="text-muted-foreground">This user has no reviews yet.</p>
               )}
             </TabsContent>
-            <TabsContent value="about" className="mt-6 hidden md:block">
+            <TabsContent value="about" className="mt-6 md:block"> {/* Simpler hidden md:block */}
                 <h3 className="text-xl font-semibold font-headline mb-4">More About {user.name.split(' ')[0]}</h3>
                 <p className="text-muted-foreground whitespace-pre-line">{user.bio || "No additional information provided."}</p>
             </TabsContent>

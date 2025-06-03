@@ -1,3 +1,4 @@
+
 import { AiSuggestions } from "@/components/ai-suggestions";
 import { PostCard } from "@/components/post-card";
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,10 @@ export default function HomePage() {
   return (
     <div className="space-y-12">
       <section className="text-center py-8 rounded-lg bg-card shadow-md">
-        <h1 className="text-4xl font-bold font-headline text-primary mb-4">
+        <h1 className="text-3xl sm:text-4xl font-bold font-headline text-primary mb-4">
           Welcome to Neighborly!
         </h1>
-        <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto">
+        <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto px-2">
           Connect with your community. Request help or offer your skills to neighbors around you.
         </p>
         <Link href="/post/new" passHref>
@@ -30,14 +31,14 @@ export default function HomePage() {
       </section>
 
       <section>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
           <h2 className="text-2xl font-semibold font-headline">Recent Activity</h2>
           <Link href="/requests" passHref>
             <Button variant="outline">View All</Button>
           </Link>
         </div>
         {recentPosts.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {recentPosts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
@@ -50,7 +51,7 @@ export default function HomePage() {
        {/* Placeholder sections for future expansion */}
       <section className="py-8 bg-card rounded-lg shadow-md">
         <h2 className="text-2xl font-semibold font-headline text-center mb-6">How It Works</h2>
-        <div className="grid md:grid-cols-3 gap-6 text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 text-center px-4">
           <div>
             <div className="p-4 bg-primary/10 rounded-full inline-block mb-2">
               <PlusCircle className="h-8 w-8 text-primary" />

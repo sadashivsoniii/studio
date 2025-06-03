@@ -1,3 +1,4 @@
+
 import { PostCard } from "@/components/post-card";
 import { mockPosts } from "@/lib/mock-data";
 import { Input } from "@/components/ui/input";
@@ -9,12 +10,14 @@ export default function OffersPage() {
 
   return (
     <div className="space-y-8">
-      <section className="bg-card p-6 rounded-lg shadow-md">
-        <h1 className="text-3xl font-bold font-headline mb-2">Service Offers</h1>
+      <section className="bg-card p-4 sm:p-6 rounded-lg shadow-md">
+        <h1 className="text-2xl sm:text-3xl font-bold font-headline mb-2">Service Offers</h1>
         <p className="text-muted-foreground mb-4">Discover neighbors offering their skills and services.</p>
-         <div className="flex gap-2">
-          <Input placeholder="Search offers or filter by postal code..." className="max-w-sm" />
-          <Button variant="outline"><Search className="h-4 w-4 mr-2" />Filter</Button>
+         <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+          <Input placeholder="Search offers or filter by postal code..." className="w-full sm:max-w-sm" />
+          <Button variant="outline" className="w-full sm:w-auto">
+            <Search className="h-4 w-4 mr-2" />Filter
+          </Button>
         </div>
       </section>
       
