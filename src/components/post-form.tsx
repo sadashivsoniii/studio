@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { CalendarIcon, Loader2, FileText, Users } from "lucide-react"; // Added FileText, Users
 import { useState, type HTMLAttributes, useEffect } from "react";
 import { categories, type Category } from "@/types";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -124,7 +124,7 @@ export function PostForm() {
           title: "Post Created!",
           description: result.message,
         });
-        router.push(result.postId ? `/post/${result.postId}` : '/'); // Redirect to the new post or homepage
+        // router.push(result.postId ? `/post/${result.postId}` : '/'); // Redirect handled by action now
       } else {
         toast({
           title: "Error Creating Post",
@@ -165,21 +165,29 @@ export function PostForm() {
                 <FormItem className="space-y-3">
                   {/* <FormLabel>I want to...</FormLabel> */}
                   <FormControl>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:gap-4">
                        <Button
                         type="button"
                         variant={selectedType === "request" ? "default" : "outline"}
                         onClick={() => form.setValue("type", "request", { shouldValidate: true })}
-                        className="w-full h-12 text-base"
+                        className={cn(
+                          "w-full h-12 text-base flex items-center justify-center gap-2",
+                          selectedType !== "request" && "border-primary text-primary hover:bg-primary/10 hover:text-primary"
+                        )}
                       >
+                        <FileText className="h-5 w-5" />
                         Request Help
                       </Button>
                       <Button
                         type="button"
                         variant={selectedType === "offer" ? "default" : "outline"}
                         onClick={() => form.setValue("type", "offer", { shouldValidate: true })}
-                        className="w-full h-12 text-base"
+                        className={cn(
+                          "w-full h-12 text-base flex items-center justify-center gap-2",
+                          selectedType !== "offer" && "border-primary text-primary hover:bg-primary/10 hover:text-primary"
+                        )}
                       >
+                        <Users className="h-5 w-5" />
                         Offer Help
                       </Button>
                     </div>
@@ -291,5 +299,3 @@ export function PostForm() {
     </Card>
   );
 }
-
-    
