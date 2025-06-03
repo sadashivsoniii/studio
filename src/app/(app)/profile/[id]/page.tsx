@@ -12,6 +12,7 @@ import { Mail, MapPin, CheckCircle, Zap, Star } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { StarRatingDisplay } from '@/components/star-rating-display';
+import { Progress } from "@/components/ui/progress"; // Added Progress import
 
 export default function UserProfilePage({ params }: { params: { id: string } }) {
   const user = mockUsers.find(u => u.id === params.id);
@@ -48,7 +49,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
             <div>
               <CardTitle className="text-2xl sm:text-3xl font-bold font-headline mb-1">{user.name}</CardTitle>
-              <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-muted-foreground text-sm mb-2">
+              <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-muted-foreground text-sm mb-2">
                 <div className="flex items-center">
                   <MapPin className="h-4 w-4 mr-1" /> 
                   <span>{user.postalCode}</span>
@@ -56,10 +57,10 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                 {user.verified && (
                   <>
                     <span className="hidden sm:inline">&bull;</span>
-                    <div className="flex items-center">
-                      <CheckCircle className="h-4 w-4 mr-1 text-accent" />
-                      <span>Verified</span>
-                    </div>
+                    <Badge variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90 text-xs">
+                      <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
+                      Verified User
+                    </Badge>
                   </>
                 )}
               </div>
@@ -78,11 +79,17 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
         </CardHeader>
 
         <CardContent className="px-4 sm:px-6">
-          {user.completionRate && (
-            <div className="flex items-center space-x-2 text-sm mb-4 p-3 bg-secondary rounded-md">
-              <Zap className="h-5 w-5 text-primary" />
-              <span className="font-medium">Completion Rate:</span>
-              <span className="text-primary font-semibold">{(user.completionRate * 100).toFixed(0)}%</span>
+          {typeof user.completionRate === 'number' && ( // Check if completionRate is a number
+            <div className="mb-6 p-3 bg-secondary/50 rounded-md">
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center text-sm font-medium">
+                    <Zap className="h-5 w-5 text-primary mr-2" />
+                    <span>Task Completion Rate:</span>
+                </div>
+                <span className="text-primary font-semibold">{(user.completionRate * 100).toFixed(0)}%</span>
+              </div>
+              <Progress value={user.completionRate * 100} className="h-2" />
+              <p className="text-xs text-muted-foreground mt-1">Based on successfully completed tasks.</p>
             </div>
           )}
           
