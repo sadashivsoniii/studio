@@ -203,6 +203,7 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'open',
+    compensation: '₹200/hr for complex issues (Free for quick tips)',
     distanceMock: '1.5 km away'
   },
   {
