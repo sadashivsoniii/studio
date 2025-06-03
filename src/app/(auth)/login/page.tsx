@@ -15,28 +15,28 @@ const FacebookIcon = () => <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24" fil
 
 export default function LoginPage() {
   return (
-    <Card className="w-full max-w-md shadow-xl border-primary/20">
-      <CardHeader className="text-center space-y-3 pt-8">
-        <Link href="/" className="flex items-center justify-center space-x-2 mb-2">
-            <NeighborlyLogo className="h-10 w-10 text-primary" />
-            <span className="font-bold font-headline text-3xl text-primary">
+    <Card className="w-full max-w-lg shadow-2xl border-primary/20 rounded-xl">
+      <CardHeader className="text-center space-y-3 pt-8 px-6 sm:px-8">
+        <Link href="/" className="flex items-center justify-center space-x-2 mb-3">
+            <NeighborlyLogo className="h-12 w-12 text-primary" />
+            <span className="font-bold font-headline text-4xl text-primary">
                 Neighborly
             </span>
         </Link>
-        <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
-        <CardDescription>Sign in to connect with your community.</CardDescription>
+        <CardTitle className="text-3xl font-headline pt-2">Welcome Back!</CardTitle>
+        <CardDescription className="text-base">Sign in to connect with your community.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 px-6 sm:px-8 py-8">
         <div className="space-y-3">
-          <Button variant="outline" className="w-full justify-center py-6 text-base border-input hover:border-primary/50" disabled>
+          <Button variant="outline" className="w-full justify-center h-12 text-base border-input hover:border-primary/50" disabled>
             <GoogleIcon /> Sign in with Google
           </Button>
-          <Button variant="outline" className="w-full justify-center py-6 text-base border-input hover:border-primary/50" disabled>
+          <Button variant="outline" className="w-full justify-center h-12 text-base border-input hover:border-primary/50" disabled>
             <FacebookIcon /> Sign in with Facebook
           </Button>
         </div>
 
-        <div className="relative">
+        <div className="relative py-2">
           <div className="absolute inset-0 flex items-center">
             <Separator />
           </div>
@@ -52,7 +52,7 @@ export default function LoginPage() {
             <Label htmlFor="email">Email Address</Label>
             <div className="relative">
               <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input id="email" type="email" placeholder="you@example.com" className="pl-10 h-11 text-base" disabled />
+              <Input id="email" type="email" placeholder="you@example.com" className="pl-10 text-base" disabled />
             </div>
           </div>
           <div className="space-y-1.5">
@@ -64,23 +64,23 @@ export default function LoginPage() {
             </div>
             <div className="relative">
               <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input id="password" type="password" placeholder="••••••••" className="pl-10 h-11 text-base" disabled />
+              <Input id="password" type="password" placeholder="••••••••" className="pl-10 text-base" disabled />
             </div>
           </div>
-          <Button type="submit" className="w-full py-6 text-base font-medium" disabled>
+          <Button type="submit" className="w-full h-12 text-base font-medium" disabled>
             <LogIn className="mr-2 h-5 w-5"/>
             Sign In
           </Button>
         </form>
       </CardContent>
-      <CardFooter className="text-center text-sm pb-8">
+      <CardFooter className="text-center text-sm pb-8 px-6 sm:px-8">
         <p className="text-muted-foreground w-full">
           Don&apos;t have an account?{' '}
           <Link href="#" className="text-primary hover:underline font-medium" tabIndex={-1}>
             Sign Up
           </Link>
            <br />
-           <span className="text-xs mt-1 block">(Full authentication functionality is coming soon!)</span>
+           <span className="text-xs mt-2 block">(Full authentication functionality is coming soon!)</span>
         </p>
       </CardFooter>
     </Card>
