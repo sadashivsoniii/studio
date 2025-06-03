@@ -1,26 +1,29 @@
 
+"use client"; // Add use client for potential future animations or interactive elements
 import { AiSuggestions } from "@/components/ai-suggestions";
 import { PostCard } from "@/components/post-card";
 import { Button } from "@/components/ui/button";
 import { mockPosts } from "@/lib/mock-data";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Users, Search, Handshake } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function HomePage() {
   const recentPosts = mockPosts.slice(0, 4); // Show a few recent posts
 
   return (
-    <div className="space-y-12">
-      <section className="text-center py-12 md:py-16 rounded-xl bg-card shadow-lg">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-            <h1 className="text-4xl sm:text-5xl font-bold font-headline text-primary mb-6">
+    <div className="space-y-12 md:space-y-16">
+      <section className="relative text-center py-16 md:py-24 rounded-xl bg-gradient-to-br from-primary/10 via-background to-accent/10 shadow-xl overflow-hidden">
+        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "url('/grid-pattern.svg')" }}></div>
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 z-10">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-headline text-primary mb-6 animate-fade-in-down">
             Welcome to Neighborly!
             </h1>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Connect with your community. Request help or offer your skills to neighbors around you.
+            <p className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto animate-fade-in-up delay-200">
+            Your trusted platform to connect with your community. Easily request help or offer your skills to neighbors around you.
             </p>
             <Link href="/post/new" passHref>
-            <Button size="lg" className="py-3 px-8 text-lg">
+            <Button size="lg" className="py-3 px-8 text-lg shadow-lg hover:shadow-primary/30 transition-shadow duration-300 animate-fade-in-up delay-400">
                 <PlusCircle className="mr-2 h-6 w-6" />
                 Post a Request or Offer
             </Button>
@@ -33,10 +36,10 @@ export default function HomePage() {
       </section>
 
       <section>
-        <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-          <h2 className="text-2xl font-semibold font-headline">Recent Activity</h2>
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+          <h2 className="text-3xl font-semibold font-headline">Recent Activity</h2>
           <Link href="/requests" passHref>
-            <Button variant="outline">View All</Button>
+            <Button variant="outline" className="shadow-sm hover:shadow-md transition-shadow">View All</Button>
           </Link>
         </div>
         {recentPosts.length > 0 ? (
@@ -46,36 +49,71 @@ export default function HomePage() {
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground">No recent posts yet. Be the first to create one!</p>
+          <div className="text-center py-10 bg-card rounded-lg shadow-md">
+            <Users className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <p className="text-xl text-muted-foreground">No recent posts yet.</p>
+            <p className="text-sm text-muted-foreground mt-2">Be the first to create one and engage with your community!</p>
+          </div>
         )}
       </section>
 
-      <section className="py-12 bg-card rounded-xl shadow-lg">
-        <h2 className="text-3xl font-semibold font-headline text-center mb-10">How It Works</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 text-center px-4 sm:px-6">
-          <div className="flex flex-col items-center">
-            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-4">
-              <PlusCircle className="h-10 w-10 text-primary" />
+      <section className="py-16 md:py-20 bg-card rounded-xl shadow-xl">
+        <h2 className="text-3xl sm:text-4xl font-semibold font-headline text-center mb-12 md:mb-16">How It Works</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center px-4 sm:px-6">
+          <div className="flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
+            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-6 ring-4 ring-primary/20">
+              <Search className="h-10 w-10 text-primary" />
             </div>
-            <h3 className="text-xl font-semibold font-headline mb-2">Post a Need or Skill</h3>
-            <p className="text-base text-muted-foreground">Easily share what you need help with or how you can assist others.</p>
+            <h3 className="text-2xl font-semibold font-headline mb-3">Discover Needs & Skills</h3>
+            <p className="text-base text-muted-foreground">Easily share what you need help with or how you can assist others in your local area.</p>
           </div>
-          <div className="flex flex-col items-center">
-            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div className="flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
+             <div className="p-5 bg-accent/10 rounded-full inline-flex items-center justify-center mb-6 ring-4 ring-accent/20">
+              <Users className="h-10 w-10 text-accent" />
             </div>
-            <h3 className="text-xl font-semibold font-headline mb-2">Connect Locally</h3>
-            <p className="text-base text-muted-foreground">Find neighbors in your postal code area for quick and easy connections.</p>
+            <h3 className="text-2xl font-semibold font-headline mb-3">Connect Locally</h3>
+            <p className="text-base text-muted-foreground">Find neighbors in your postal code area for quick, convenient, and meaningful connections.</p>
           </div>
-          <div className="flex flex-col items-center">
-            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <div className="flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
+            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-6 ring-4 ring-primary/20">
+              <Handshake className="h-10 w-10 text-primary" />
             </div>
-            <h3 className="text-xl font-semibold font-headline mb-2">Build Trust</h3>
-            <p className="text-base text-muted-foreground">Verified users and reviews help foster a safe and reliable community.</p>
+            <h3 className="text-2xl font-semibold font-headline mb-3">Build Trust Together</h3>
+            <p className="text-base text-muted-foreground">Verified users and community reviews help foster a safe, reliable, and supportive neighborhood.</p>
           </div>
         </div>
       </section>
+      
+      <style jsx global>{`
+        @keyframes fade-in-down {
+          0% {
+            opacity: 0;
+            transform: translateY(-20px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes fade-in-up {
+          0% {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fade-in-down {
+          animation: fade-in-down 0.5s ease-out forwards;
+        }
+        .animate-fade-in-up {
+          animation: fade-in-up 0.5s ease-out forwards;
+        }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-400 { animation-delay: 0.4s; }
+      `}</style>
     </div>
   );
 }
