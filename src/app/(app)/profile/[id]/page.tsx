@@ -8,11 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { mockUsers, mockPosts, mockReviews } from "@/lib/mock-data";
-import { Mail, MapPin, CheckCircle, Zap, Star } from "lucide-react";
+import { Mail, MapPin, CheckCircle, Zap, Star, Download } from "lucide-react"; // Added Download
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { StarRatingDisplay } from '@/components/star-rating-display';
-import { Progress } from "@/components/ui/progress"; // Added Progress import
+import { Progress } from "@/components/ui/progress";
 
 export default function UserProfilePage({ params }: { params: { id: string } }) {
   const user = mockUsers.find(u => u.id === params.id);
@@ -71,15 +71,21 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                 </div>
               )}
             </div>
-            <Button variant="outline" disabled className="w-full md:w-auto shrink-0"> 
-              <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+              <Button variant="outline" disabled className="w-full md:w-auto shrink-0"> 
+                <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
+              </Button>
+              <Button variant="outline" disabled className="w-full md:w-auto shrink-0">
+                <Download className="mr-2 h-4 w-4" />
+                Download History
+              </Button>
+            </div>
           </div>
           {user.bio && <p className="text-muted-foreground mt-2 text-sm sm:text-base">{user.bio}</p>}
         </CardHeader>
 
         <CardContent className="px-4 sm:px-6">
-          {typeof user.completionRate === 'number' && ( // Check if completionRate is a number
+          {typeof user.completionRate === 'number' && (
             <div className="mb-6 p-3 bg-secondary/50 rounded-md">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center text-sm font-medium">
