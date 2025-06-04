@@ -25,7 +25,7 @@ const postFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be at most 100 characters."),
   description: z.string().min(10, "Description must be at least 10 characters.").max(500, "Description must be at most 500 characters."),
   type: z.enum(["request", "offer"], { required_error: "You must select a post type." }),
-  category: z.custom<Category>((val) => categories.includes(val as Category), {
+  category: z.custom<Category>((val) => categories.map(c=>c.name).includes(val as Category), { // Updated to check against category names
     message: "Invalid category selected.",
   }).optional(),
   postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters.").optional(), // Made postalCode optional to match image implicitly
@@ -85,7 +85,7 @@ export function PostForm() {
       title: initialTitle,
       description: "",
       type: initialType && ["request", "offer"].includes(initialType) ? initialType : undefined,
-      category: initialCategory && categories.includes(initialCategory) ? initialCategory : undefined,
+      category: initialCategory && categories.map(c=>c.name).includes(initialCategory) ? initialCategory : undefined, // Updated
       postalCode: "", // Default to empty, user will fill if needed
       compensation: "",
     },
@@ -118,27 +118,42 @@ export function PostForm() {
     };
     
     try {
+      // The server action will now handle the redirect on success.
+      // If it returns (e.g., on error before redirect), we handle that here.
       const result = await createPostAction(submissionData);
-      if (result.success) {
+      
+      // This part of the code might only be reached if createPostAction
+      // is modified to *not* redirect on success and returns a result.
+      // For now, with the redirect in the action, this toast might not show
+      // on successful submission, as the page will navigate away.
+      if (result && result.success) { // Check if result is defined
         toast({
           title: "Post Created!",
           description: result.message,
         });
-        // router.push(result.postId ? `/post/${result.postId}` : '/'); // Redirect handled by action now
-      } else {
+      } else if (result) { // Check if result is defined
         toast({
           title: "Error Creating Post",
           description: result.message,
           variant: "destructive",
         });
       }
-    } catch (error) {
-      console.error("Failed to submit post:", error);
-      toast({
-        title: "Submission Error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      });
+    } catch (error: any) {
+      // Server actions that redirect throw a specific error that Next.js handles.
+      // We only want to show a generic error toast if it's not that specific error.
+      // More sophisticated error handling might be needed here depending on how
+      // Next.js evolves its handling of errors from redirected server actions.
+      if (error.digest?.startsWith('NEXT_REDIRECT')) {
+        // This is a redirect error, Next.js will handle it.
+        // We might not even reach here if the redirect is successful.
+      } else {
+        console.error("Failed to submit post:", error);
+        toast({
+          title: "Submission Error",
+          description: "An unexpected error occurred. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -224,7 +239,7 @@ export function PostForm() {
                       </FormControl>
                       <SelectContent>
                         {categories.map(cat => (
-                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          <SelectItem key={cat.name} value={cat.name}>{cat.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -299,3 +314,4 @@ export function PostForm() {
     </Card>
   );
 }
+

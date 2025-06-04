@@ -45,14 +45,15 @@ export async function createPostAction(data: CreatePostInput): Promise<CreatePos
   revalidatePath('/requests');
   revalidatePath('/offers');
   revalidatePath(`/post/${mockPostId}`); // Revalidate the new post's page
-  // Note: For dynamic paths like /post/[id], revalidation is more complex or might be handled by redirecting.
   
-  // Instead of direct redirect here, return success and postId. Let client handle redirect.
-  // redirect(`/post/${mockPostId}`); // Redirect to the newly created post
+  // Redirect to the newly created post page
+  redirect(`/post/${mockPostId}`);
 
-  return {
-    success: true,
-    message: 'Post created successfully (simulated)!',
-    postId: mockPostId,
-  };
+  // This part will not be reached due to the redirect, but kept for structural reference
+  // return {
+  //   success: true,
+  //   message: 'Post created successfully (simulated)!',
+  //   postId: mockPostId,
+  // };
 }
+
