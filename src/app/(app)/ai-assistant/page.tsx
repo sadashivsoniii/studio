@@ -23,6 +23,11 @@ export default function AiAssistantPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,15 +57,8 @@ export default function AiAssistantPage() {
   };
   
   useEffect(() => {
-    if (scrollAreaRef.current) {
-      // The actual scrollable element might be nested. Inspect your ScrollArea's DOM structure if this doesn't work.
-      // For ShadCN's ScrollArea, it's often the first child of the direct child of the ScrollArea component.
-      const viewport = scrollAreaRef.current.querySelector('div > div');
-      if (viewport) {
-        viewport.scrollTop = viewport.scrollHeight;
-      }
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, isLoading]);
 
 
   return (
@@ -111,6 +109,7 @@ export default function AiAssistantPage() {
                   <p>No messages yet. Start the conversation!</p>
                 </div>
               )}
+               <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
         </CardContent>

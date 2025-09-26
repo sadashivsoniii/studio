@@ -29,6 +29,11 @@ export default function ChatPage() {
   ]);
   const [inputValue, setInputValue] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,12 +64,7 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
-    if (scrollAreaRef.current) {
-      const scrollElement = scrollAreaRef.current.querySelector('div > div'); // Target the inner div for scrolling
-      if (scrollElement) {
-        scrollElement.scrollTop = scrollElement.scrollHeight;
-      }
-    }
+    scrollToBottom();
   }, [messages]);
 
 
@@ -112,6 +112,7 @@ export default function ChatPage() {
                   )}
                 </div>
               ))}
+               <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
         </CardContent>
@@ -136,4 +137,3 @@ export default function ChatPage() {
     </div>
   );
 }
-
