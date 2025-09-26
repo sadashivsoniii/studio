@@ -27,7 +27,7 @@ export function PostCard({ post }: PostCardProps) {
   const categoryColors = {
     border: categoryInfo?.borderColor || 'bg-muted',
     badgeBg: categoryInfo?.badgeColors || 'bg-secondary',
-    badgeText: 'text-secondary-foreground', // Keeping text color consistent for now
+    badgeText: 'text-secondary-foreground',
   };
 
   if (!user) {
