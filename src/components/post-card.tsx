@@ -20,25 +20,30 @@ export function PostCard({ post }: PostCardProps) {
 
   const getFormattedUserName = (name?: string) => {
     if (!name) return 'Anonymous';
-    return name;
+    return name.split(' ')[0];
   };
-
+  
   const categoryInfo = post.category ? categoryMap[post.category] : null;
+  const categoryColor = categoryInfo?.color || 'gray';
 
   if (!user) {
     return null;
   }
-
+  
   const userInitials = getInitials(user.name);
 
   return (
-    <Card className="group flex flex-col h-full shadow-md hover:shadow-xl transition-all duration-300 ease-in-out rounded-lg overflow-hidden border-border/70 hover:-translate-y-1">
-      <CardContent className="p-4 flex-grow flex flex-col space-y-2">
+    <Card 
+      className="group flex flex-col h-full shadow-md hover:shadow-xl transition-all duration-300 ease-in-out rounded-lg overflow-hidden border-border/70 hover:-translate-y-1 relative"
+      style={{ '--category-color': categoryColor } as React.CSSProperties}
+    >
+      <div className="absolute top-0 left-0 h-1 w-full bg-[--category-color]"></div>
+      <CardContent className="p-4 flex-grow flex flex-col space-y-3">
         <div className="flex justify-between items-start mb-1">
-          <div className="flex items-center space-x-2">
-            <UserAvatar user={user} initials={userInitials} className="h-9 w-9" />
+          <div className="flex items-center space-x-3">
+            <UserAvatar user={user} initials={userInitials} className="h-10 w-10" />
             <div>
-              <p className="text-sm font-semibold text-foreground">{getFormattedUserName(user?.name)}</p>
+              <p className="text-md font-semibold text-foreground">{user?.name}</p>
               {user?.averageRating !== undefined && (
                 <StarRatingDisplay rating={user.averageRating} size="sm" />
               )}
@@ -46,11 +51,15 @@ export function PostCard({ post }: PostCardProps) {
           </div>
           <div className="text-right">
             {post.category && (
-              <Badge variant="outline" className={cn("font-medium text-xs py-0.5 px-1.5")}>
+              <Badge 
+                variant="default" 
+                className="font-medium text-xs py-1 px-2.5"
+                style={{ backgroundColor: categoryColor }}
+              >
                 {post.category}
               </Badge>
             )}
-            <p className="text-xs text-muted-foreground mt-0.5">{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}</p>
+            <p className="text-xs text-muted-foreground mt-1">{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}</p>
           </div>
         </div>
 
@@ -60,28 +69,28 @@ export function PostCard({ post }: PostCardProps) {
           </Link>
         </h3>
 
-        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed min-h-[3.75rem]">
+        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed min-h-[2.5rem]">
           {post.description}
         </p>
 
-        <div className="flex items-center text-xs text-muted-foreground pt-1 space-x-3">
+        <div className="flex items-center text-xs text-muted-foreground pt-1 space-x-4">
           {post.distanceMock && (
             <div className="flex items-center">
-              <MapPin className="h-3.5 w-3.5 mr-1 text-primary" />
+              <MapPin className="h-3.5 w-3.5 mr-1.5 text-primary" />
               <span>{post.distanceMock}</span>
             </div>
           )}
           {post.type === 'request' && post.availabilityMock && (
             <div className="flex items-center">
-              <CalendarDays className="h-3.5 w-3.5 mr-1 text-primary" />
+              <CalendarDays className="h-3.5 w-3.5 mr-1.5 text-primary" />
               <span>{post.availabilityMock}</span>
             </div>
           )}
         </div>
       </CardContent>
 
-      <CardFooter className="border-t p-3 mt-auto flex justify-between items-center bg-card">
-        <div className="text-sm font-semibold text-primary">
+      <CardFooter className="border-t p-3 mt-auto flex justify-between items-center bg-card/50 dark:bg-background/20">
+        <div className="text-md font-semibold text-primary">
           {post.compensation || (post.type === 'offer' ? 'View Details' : 'View Request')}
         </div>
         <Link href={`/post/${post.id}`} passHref>

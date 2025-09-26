@@ -54,7 +54,7 @@
   .dark {
     --background: 220 25% 10%;
     --foreground: 210 50% 95%;
-    --card: 220 25% 15%;
+    --card: 224, 24%, 13%;
     --card-foreground: 210 50% 95%;
     --popover: 220 25% 12%;
     --popover-foreground: 210 50% 95%;
@@ -68,7 +68,7 @@
     --accent-foreground: 220 25% 15%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 20% 30%;
+    --border: 220 20% 25%;
     --input: 220 20% 28%;
     --ring: 217 91% 60%;
 
