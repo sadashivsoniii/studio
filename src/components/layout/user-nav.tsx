@@ -15,14 +15,23 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { mockUsers } from '@/lib/mock-data'; 
 import { User as UserIcon, LogOut, Settings, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const currentUser = mockUsers[0]; 
-const isAdmin = currentUser?.id === 'user1'; // Example: Make Alice (user1) an admin
+const isAdmin = currentUser?.id === 'user1';
 
 export function UserNav() {
+  const { toast } = useToast();
+
+  const handleActionClick = (e: React.MouseEvent, feature: string) => {
+    e.preventDefault();
+    toast({
+      title: 'Action Required',
+      description: `${feature} requires a backend to be fully implemented.`,
+    });
+  };
+
   if (!currentUser) {
-    // This case should ideally be handled by the header showing a Login button
-    // For safety, return null or a login prompt if somehow rendered without a user
     return (
        <Link href="/login">
         <Button variant="outline">Login</Button>
@@ -75,19 +84,17 @@ export function UserNav() {
               </DropdownMenuItem>
             </Link>
           )}
-          <Link href="/dashboard" passHref>
-             <DropdownMenuItem disabled> {/* Keeping dashboard disabled for now */}
+          <DropdownMenuItem onClick={(e) => handleActionClick(e, 'Dashboard')}>
               <LayoutDashboard className="mr-2 h-4 w-4" />
               <span>Dashboard</span>
-            </DropdownMenuItem>
-          </Link>
-          <DropdownMenuItem disabled>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={(e) => handleActionClick(e, 'Settings')}>
             <Settings className="mr-2 h-4 w-4" />
             <span>Settings</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled>
+        <DropdownMenuItem onClick={(e) => handleActionClick(e, 'Log out')}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>

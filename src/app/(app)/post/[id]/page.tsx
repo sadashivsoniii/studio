@@ -9,8 +9,10 @@ import { Separator } from "@/components/ui/separator";
 import { mockPosts, mockUsers } from "@/lib/mock-data";
 import { ArrowLeft, CalendarDays, Share2, MapPin, MessageSquare, UserCircle } from "lucide-react";
 import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
 export default function PostDetailPage({ params }: { params: { id: string } }) {
+  const { toast } = useToast();
   const post = mockPosts.find(p => p.id === params.id);
 
   if (!post) {
@@ -25,8 +27,25 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
       </div>
     );
   }
-
+  
   const user = mockUsers.find(u => u.id === post.userId);
+
+  const handleShare = () => {
+    navigator.clipboard.writeText(window.location.href);
+    toast({
+      title: "Link Copied!",
+      description: "The link to this post has been copied to your clipboard.",
+    });
+  };
+
+  const handleContact = () => {
+    toast({
+      title: "Navigating to Chat",
+      description: "You will be redirected to your chat with this user.",
+    });
+    // In a real app, you would router.push('/chat/[conversationId]')
+  };
+
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -47,7 +66,7 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
                     </Badge>
                     <CardTitle className="font-headline text-3xl sm:text-4xl">{post.title}</CardTitle>
                   </div>
-                   <Button variant="outline" size="icon" className="shrink-0" disabled>
+                   <Button variant="outline" size="icon" className="shrink-0" onClick={handleShare}>
                       <Share2 className="h-5 w-5" />
                       <span className="sr-only">Share Post</span>
                   </Button>
@@ -130,9 +149,11 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
                 )}
               </CardContent>
               <CardFooter>
-                 <Button className="w-full" size="lg" disabled>
-                  <MessageSquare className="mr-2 h-5 w-5" />
-                  Contact {user?.name?.split(' ')[0] || 'Poster'}
+                 <Button className="w-full" size="lg" onClick={handleContact} asChild>
+                   <Link href="/chat">
+                      <MessageSquare className="mr-2 h-5 w-5" />
+                      Contact {user?.name?.split(' ')[0] || 'Poster'}
+                   </Link>
                 </Button>
               </CardFooter>
             </Card>
@@ -141,6 +162,3 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
     </div>
   );
 }
-
-    
-    

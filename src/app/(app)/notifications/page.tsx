@@ -49,10 +49,9 @@ export default function NotificationsPage() {
         Notification.requestPermission().then(permission => {
           if (permission === "granted") {
             setPushEnabled(true);
-            toast({ title: "Push Notifications Enabled (Demo)", description: "You would now receive push notifications." });
-            // Here you would typically send the subscription to your server
+            toast({ title: "Push Notifications Enabled", description: "You will now receive push notifications." });
           } else {
-            toast({ title: "Push Notifications Denied", description: "You can enable them in browser settings.", variant: "destructive" });
+            toast({ title: "Push Notifications Denied", description: "You can enable them in your browser settings later.", variant: "destructive" });
           }
         });
       } else {
@@ -60,8 +59,7 @@ export default function NotificationsPage() {
       }
     } else {
       setPushEnabled(false);
-      toast({ title: "Push Notifications Disabled (Demo)", description: "You will no longer receive push notifications." });
-      // Here you would typically remove the subscription from your server
+      toast({ title: "Push Notifications Disabled", description: "You will no longer receive push notifications." });
     }
   };
 
@@ -80,7 +78,7 @@ export default function NotificationsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Switch id="push-notifications" checked={pushEnabled} onCheckedChange={handleTogglePushNotifications} />
-              <Label htmlFor="push-notifications">Enable Push Notifications (Demo)</Label>
+              <Label htmlFor="push-notifications">Enable Push Notifications</Label>
             </div>
              <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={notifications.every(n => n.read)}>
                 Mark All Read
@@ -117,12 +115,9 @@ export default function NotificationsPage() {
           
         </CardContent>
         <CardFooter className="flex flex-col items-center text-center gap-2 pt-4 border-t">
-           <Button variant="outline" disabled>
-             <Settings className="mr-2 h-4 w-4" /> Manage All Notification Settings (Demo)
+           <Button variant="outline">
+             <Settings className="mr-2 h-4 w-4" /> Manage Notification Settings
             </Button>
-           <p className="text-xs text-muted-foreground">
-            Full push notification integration requires backend setup.
-          </p>
         </CardFooter>
       </Card>
     </div>

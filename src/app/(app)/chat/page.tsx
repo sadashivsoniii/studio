@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send } from "lucide-react"; // Removed User and Bot icons as they are part of AvatarFallback
-import { mockUsers } from '@/lib/mock-data'; // For mock user data
+import { Send, Loader2 } from "lucide-react";
+import { mockUsers } from '@/lib/mock-data';
 
 interface ChatMessage {
   id: string;
@@ -19,8 +19,8 @@ interface ChatMessage {
   timestamp: string;
 }
 
-const otherUser = mockUsers.find(u => u.id === 'user1'); // Mock conversation with Alice (Rahul S.)
-const currentUser = mockUsers.find(u => u.id === 'user2'); // Mock current user as Bob (Anita P.)
+const otherUser = mockUsers.find(u => u.id === 'user1'); 
+const currentUser = mockUsers.find(u => u.id === 'user2');
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -28,7 +28,7 @@ export default function ChatPage() {
     { id: '2', text: `Hey ${otherUser?.name?.split(' ')[0] || 'there'}! Yes, Saturday works for me. What time were you thinking?`, sender: 'user', avatar: currentUser?.avatarUrl, name: "You", timestamp: "10:32 AM" },
   ]);
   const [inputValue, setInputValue] = useState('');
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [isReplying, setIsReplying] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -37,7 +37,7 @@ export default function ChatPage() {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim() || isReplying) return;
     const newMessage: ChatMessage = {
       id: Date.now().toString(),
       text: inputValue,
@@ -48,19 +48,22 @@ export default function ChatPage() {
     };
     setMessages(prev => [...prev, newMessage]);
     setInputValue('');
+    setIsReplying(true);
 
-    // Mock reply for demonstration
+    // Mock reply for demonstration with a thinking delay
+    const replyDelay = Math.random() * (2000 - 800) + 800; // random delay between 0.8s and 2s
     setTimeout(() => {
       const replyMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        text: "Okay, sounds good!",
+        text: "Okay, that sounds great. How about 11 AM? Does that work for you?",
         sender: 'other',
         avatar: otherUser?.avatarUrl,
-        name: otherUser?.name.split(' ')[0],
+        name: otherUser?.name?.split(' ')[0],
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, replyMessage]);
-    }, 1000);
+      setIsReplying(false);
+    }, replyDelay);
   };
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export default function ChatPage() {
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4">
       <Card className="w-full max-w-2xl shadow-xl flex flex-col h-[70vh]">
         <CardHeader className="border-b">
-          <div className="flex items-center space-x-3 p-1 sm:p-2"> {/* Adjusted padding */}
+          <div className="flex items-center space-x-3 p-1 sm:p-2">
             <Avatar className="h-10 w-10">
                 <AvatarImage src={otherUser?.avatarUrl} alt={otherUser?.name} data-ai-hint={otherUser?.dataAiHint || "profile person"} />
                 <AvatarFallback>{otherUser?.name?.charAt(0) || 'N'}</AvatarFallback>
@@ -90,7 +93,7 @@ export default function ChatPage() {
           </div>
         </CardHeader>
         <CardContent className="flex-grow overflow-hidden p-0">
-          <ScrollArea className="h-full p-4 sm:p-6" ref={scrollAreaRef}>
+          <ScrollArea className="h-full p-4 sm:p-6">
             <div className="space-y-4">
               {messages.map((msg) => (
                 <div key={msg.id} className={`flex items-end gap-2 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -112,6 +115,18 @@ export default function ChatPage() {
                   )}
                 </div>
               ))}
+              {isReplying && (
+                <div className="flex items-end gap-2 justify-start">
+                   <Avatar className="h-8 w-8">
+                      <AvatarImage src={otherUser?.avatarUrl} alt={otherUser?.name} data-ai-hint="profile person" />
+                      <AvatarFallback>{otherUser?.name?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                   <div className="max-w-[70%] p-3 rounded-lg shadow-sm bg-secondary flex items-center space-x-1">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground"/>
+                      <span className="text-sm text-muted-foreground">Typing...</span>
+                   </div>
+                </div>
+              )}
                <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
@@ -123,19 +138,15 @@ export default function ChatPage() {
               className="flex-grow"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              disabled={isReplying}
             />
-            <Button type="submit" disabled={!inputValue.trim()}>
-              <Send className="h-5 w-5" />
+            <Button type="submit" disabled={!inputValue.trim() || isReplying}>
+              {isReplying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
               <span className="sr-only">Send</span>
             </Button>
           </form>
         </CardFooter>
       </Card>
-       <p className="text-xs text-muted-foreground mt-4 text-center max-w-md">
-        This is a demo chat interface. Messages are not sent or stored. Full chat functionality coming soon.
-      </p>
     </div>
   );
 }
-
-    

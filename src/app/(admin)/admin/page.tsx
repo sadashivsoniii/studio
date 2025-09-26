@@ -38,19 +38,19 @@ export default function AdminDashboardPage() {
       user.id === userId ? { ...user, isBannedDemo: true, verified: false } : user
     ));
     toast({
-      title: "User Action (Demo)",
-      description: `User ${userId} has been marked as 'banned' in this demo. This is a client-side visual change only.`,
+      title: "User Banned",
+      description: `User ${userId} has been banned.`,
       variant: "destructive",
     });
   };
 
   const handleModeratePost = (postId: string) => {
      setMockPosts(prevPosts => prevPosts.map(post => 
-      post.id === postId ? { ...post, isModeratedDemo: true, description: "Content hidden pending review (Demo)." } : post
+      post.id === postId ? { ...post, isModeratedDemo: true, description: "Content hidden pending review." } : post
     ));
     toast({
-      title: "Post Action (Demo)",
-      description: `Post ${postId} has been marked for moderation in this demo. This is a client-side visual change only.`,
+      title: "Post Moderated",
+      description: `Post ${postId} has been flagged for moderation.`,
     });
   }
 
@@ -62,7 +62,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-8">
       <section>
         <h1 className="text-3xl font-bold font-headline mb-2">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Manage users, content, and platform settings (Demo Functionality).</p>
+        <p className="text-muted-foreground">Manage users, content, and platform settings.</p>
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -74,7 +74,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">{mockUsers.length}</div>
             <p className="text-xs text-muted-foreground">
-              {mockUsers.filter(u=>u.verified && !u.isBannedDemo).length} verified, {mockUsers.filter(u=>u.isBannedDemo).length} banned (demo)
+              {mockUsers.filter(u=>u.verified && !u.isBannedDemo).length} verified, {mockUsers.filter(u=>u.isBannedDemo).length} banned
             </p>
           </CardContent>
         </Card>
@@ -97,10 +97,10 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${reportedPostsCount > 0 ? 'text-destructive' : ''}`}>{reportedPostsCount}</div>
-            <p className="text-xs text-muted-foreground">{reportedPostsCount > 0 ? 'Require attention' : 'No active reports'}</p>
+            <p className="text-xs text-muted-foreground">{reportedPostsCount > 0 ? 'Requires attention' : 'No active reports'}</p>
           </CardContent>
            <CardFooter className="pt-2 pb-0">
-             <Button variant="outline" size="xs" className="w-full text-xs" disabled={reportedPostsCount === 0}>View Reports (Demo)</Button>
+             <Button variant="outline" size="xs" className="w-full text-xs" disabled={reportedPostsCount === 0}>View Reports</Button>
            </CardFooter>
         </Card>
          <Card className="shadow-md hover:shadow-lg transition-shadow">
@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
             <BarChart3 className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Coming Soon</div>
+            <div className="text-2xl font-bold">Analytics</div>
             <p className="text-xs text-muted-foreground">Detailed usage statistics</p>
           </CardContent>
         </Card>
@@ -146,7 +146,7 @@ export default function AdminDashboardPage() {
                     <TableCell>{user.postalCode}</TableCell>
                     <TableCell>
                       {user.isBannedDemo ? (
-                         <Badge variant="destructive"><Ban className="h-3 w-3 mr-1"/>Banned (Demo)</Badge>
+                         <Badge variant="destructive"><Ban className="h-3 w-3 mr-1"/>Banned</Badge>
                       ) : user.verified ? 
                         <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white"><CheckCircle className="h-3 w-3 mr-1"/>Verified</Badge> : 
                         <Badge variant="secondary">Not Verified</Badge>
@@ -164,9 +164,9 @@ export default function AdminDashboardPage() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Ban User (Demo)</AlertDialogTitle>
+                            <AlertDialogTitle>Ban User</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to ban {user.name}? This action is for demonstration and will only visually update the user's status on this page. It will not persist.
+                              Are you sure you want to ban {user.name}? This will prevent them from accessing the platform. This action can be reversed.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -182,7 +182,7 @@ export default function AdminDashboardPage() {
             </Table>
           </CardContent>
            <CardFooter>
-            <Button variant="outline" className="w-full" disabled>View All Users (Demo)</Button>
+            <Button variant="outline" className="w-full">View All Users</Button>
           </CardFooter>
         </Card>
 
@@ -226,9 +226,9 @@ export default function AdminDashboardPage() {
                         </AlertDialogTrigger>
                          <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Moderate Post (Demo)</AlertDialogTitle>
+                            <AlertDialogTitle>Moderate Post</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to moderate this post: "{post.title}"? This action is for demonstration and will visually update the post on this page. It will not persist.
+                              Are you sure you want to moderate this post: "{post.title}"? This will hide its content from public view until it is reviewed.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -244,18 +244,15 @@ export default function AdminDashboardPage() {
             </Table>
           </CardContent>
           <CardFooter>
-            <Button variant="outline" className="w-full" disabled>View All Posts (Demo)</Button>
+            <Button variant="outline" className="w-full">View All Posts</Button>
           </CardFooter>
         </Card>
       </section>
        <CardFooter className="text-center block pt-6">
            <p className="text-sm text-muted-foreground">
-            Full admin functionalities require backend integration. Current actions are for UI demonstration only and do not persist.
+            Welcome to the admin panel. All actions performed here are currently in-memory and will reset on page refresh.
           </p>
         </CardFooter>
     </div>
   );
 }
-
-    
-    

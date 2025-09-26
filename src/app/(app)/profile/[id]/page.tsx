@@ -16,10 +16,14 @@ import Link from 'next/link';
 import { StarRatingDisplay } from '@/components/star-rating-display';
 import { Progress } from "@/components/ui/progress";
 import type { Post } from '@/types';
+import { useToast } from '@/hooks/use-toast';
+
 
 export default function UserProfilePage({ params: paramsProp }: { params: { id: string } }) {
   const params = use(paramsProp);
   const user = mockUsers.find(u => u.id === params.id);
+  const { toast } = useToast();
+
 
   if (!user) {
     return (
@@ -41,6 +45,17 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
     linkElement.setAttribute('href', dataUri);
     linkElement.setAttribute('download', exportFileDefaultName);
     linkElement.click();
+    toast({
+        title: "History Downloaded",
+        description: "Your post history has been saved as a JSON file.",
+    })
+  };
+
+  const handlePlaceholderClick = (feature: string) => {
+    toast({
+      title: "Feature In Progress",
+      description: `${feature} functionality will be available soon.`,
+    })
   };
 
   const isCurrentUserProfile = user.id === mockUsers[0]?.id; // Mock: Check if this is the "logged-in" user's profile
@@ -58,17 +73,17 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
             priority
           />
           {isCurrentUserProfile && (
-            <Button variant="outline" size="sm" className="absolute top-4 right-4 bg-background/70 hover:bg-background text-xs shadow-md" disabled>
-              <Camera className="mr-1.5 h-3.5 w-3.5" /> Change Cover (Demo)
+            <Button variant="outline" size="sm" className="absolute top-4 right-4 bg-background/70 hover:bg-background text-xs shadow-md" onClick={() => handlePlaceholderClick("Change cover photo")}>
+              <Camera className="mr-1.5 h-3.5 w-3.5" /> Change Cover
             </Button>
           )}
           <div className="absolute bottom-0 left-4 sm:left-6 transform translate-y-1/2">
             <div className="relative group">
               <UserAvatar user={user} className="h-28 w-28 sm:h-36 sm:w-36 border-[6px] border-card shadow-lg" />
               {isCurrentUserProfile && (
-                <Button variant="outline" size="icon" className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-background/80 hover:bg-background shadow-md opacity-0 group-hover:opacity-100 transition-opacity" disabled>
+                <Button variant="outline" size="icon" className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-background/80 hover:bg-background shadow-md opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handlePlaceholderClick("Change avatar")}>
                   <Camera className="h-4 w-4" />
-                  <span className="sr-only">Change Avatar (Demo)</span>
+                  <span className="sr-only">Change Avatar</span>
                 </Button>
               )}
             </div>
@@ -103,12 +118,14 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
               {isCurrentUserProfile ? (
-                 <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" disabled>
-                   <Edit3 className="mr-2 h-4 w-4" /> Edit Profile (Demo)
+                 <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" onClick={() => handlePlaceholderClick("Edit profile")}>
+                   <Edit3 className="mr-2 h-4 w-4" /> Edit Profile
                  </Button>
               ) : (
-                <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" disabled> 
-                  <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
+                <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" asChild> 
+                  <Link href="/chat">
+                    <Mail className="mr-2 h-4 w-4"/>Message {user.name.split(' ')[0]}
+                  </Link>
                 </Button>
               )}
               <Button variant="outline" onClick={handleDownloadHistory} className="w-full md:w-auto shrink-0 shadow-sm">
@@ -181,5 +198,3 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
     </div>
   );
 }
-
-    
