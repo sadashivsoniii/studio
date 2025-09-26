@@ -23,30 +23,32 @@ export type PostType = 'request' | 'offer';
 export type CategoryInfo = {
   name: string;
   icon?: React.ComponentType<{ className?: string }>;
-  description?: string; // Optional: for future use on category pages
+  description?: string;
+  borderColor?: string;
+  badgeColors?: string;
 };
 
-// Expanded list of categories with icons
+// Expanded list of categories with icons and colors
 export const categories: CategoryInfo[] = [
-  { name: "Gardening", icon: Sprout, description: "Lawn care, planting, garden design" },
-  { name: "Tutoring", icon: GraduationCap, description: "Academic help for all subjects and levels" },
-  { name: "Education", icon: GraduationCap, description: "Lessons, workshops, and skill sharing" },
-  { name: "Lending", icon: HandCoins, description: "Borrow tools, equipment, or other items" },
-  { name: "Repairs", icon: Wrench, description: "Fixes for home, auto, and electronics" },
-  { name: "Errands", icon: Package, description: "Grocery shopping, deliveries, and pickups" },
-  { name: "Pet Care", icon: Home, description: "Dog walking, pet sitting, grooming" }, // Replaced Dog with Home as Dog is not in lucide
-  { name: "Tech Help", icon: SearchCode, description: "Computer support, software setup, device help" }, // Replaced Laptop with SearchCode
-  { name: "Moving", icon: Car, description: "Help with packing, loading, and transport" }, // Replaced Truck with Car
-  { name: "Cleaning", icon: Sparkles, description: "Home and office cleaning services" },
-  { name: "Events", icon: Palette, description: "Help with planning, setup, or staffing events" }, // Replaced PartyPopper with Palette
-  { name: "Childcare", icon: Baby, description: "Babysitting and nanny services" },
-  { name: "Elderly Care", icon: UserRound, description: "Companion care, assistance for seniors" }, // Replaced Users with UserRound
-  { name: "Transportation", icon: Car, description: "Rides, carpooling, and item transport" },
-  { name: "Advice", icon: MessageCircle, description: "Mentorship, guidance, consultations" },
-  { name: "Handywork", icon: Settings, description: "General home improvement tasks" },
-  { name: "Housing", icon: Building, description: "Temporary stays, room shares" },
-  { name: "Food", icon: Utensils, description: "Meal prep, cooking, baking" },
-  { name: "Other", icon: ShieldQuestion, description: "Miscellaneous requests and offers" }
+  { name: "Gardening", icon: Sprout, description: "Lawn care, planting, garden design", borderColor: "bg-green-500", badgeColors: "bg-green-100 text-green-800" },
+  { name: "Tutoring", icon: GraduationCap, description: "Academic help for all subjects and levels", borderColor: "bg-blue-500", badgeColors: "bg-blue-100 text-blue-800" },
+  { name: "Education", icon: GraduationCap, description: "Lessons, workshops, and skill sharing", borderColor: "bg-blue-500", badgeColors: "bg-blue-100 text-blue-800" },
+  { name: "Lending", icon: HandCoins, description: "Borrow tools, equipment, or other items", borderColor: "bg-yellow-500", badgeColors: "bg-yellow-100 text-yellow-800" },
+  { name: "Repairs", icon: Wrench, description: "Fixes for home, auto, and electronics", borderColor: "bg-red-500", badgeColors: "bg-red-100 text-red-800" },
+  { name: "Errands", icon: Package, description: "Grocery shopping, deliveries, and pickups", borderColor: "bg-orange-500", badgeColors: "bg-orange-100 text-orange-800" },
+  { name: "Pet Care", icon: Home, description: "Dog walking, pet sitting, grooming", borderColor: "bg-purple-500", badgeColors: "bg-purple-100 text-purple-800" },
+  { name: "Tech Help", icon: SearchCode, description: "Computer support, software setup, device help", borderColor: "bg-indigo-500", badgeColors: "bg-indigo-100 text-indigo-800" },
+  { name: "Moving", icon: Car, description: "Help with packing, loading, and transport", borderColor: "bg-cyan-500", badgeColors: "bg-cyan-100 text-cyan-800" },
+  { name: "Cleaning", icon: Sparkles, description: "Home and office cleaning services", borderColor: "bg-teal-500", badgeColors: "bg-teal-100 text-teal-800" },
+  { name: "Events", icon: Palette, description: "Help with planning, setup, or staffing events", borderColor: "bg-pink-500", badgeColors: "bg-pink-100 text-pink-800" },
+  { name: "Childcare", icon: Baby, description: "Babysitting and nanny services", borderColor: "bg-rose-500", badgeColors: "bg-rose-100 text-rose-800" },
+  { name: "Elderly Care", icon: UserRound, description: "Companion care, assistance for seniors", borderColor: "bg-lime-500", badgeColors: "bg-lime-100 text-lime-800" },
+  { name: "Transportation", icon: Car, description: "Rides, carpooling, and item transport", borderColor: "bg-sky-500", badgeColors: "bg-sky-100 text-sky-800" },
+  { name: "Advice", icon: MessageCircle, description: "Mentorship, guidance, consultations", borderColor: "bg-violet-500", badgeColors: "bg-violet-100 text-violet-800" },
+  { name: "Handywork", icon: Settings, description: "General home improvement tasks", borderColor: "bg-amber-500", badgeColors: "bg-amber-100 text-amber-800" },
+  { name: "Housing", icon: Building, description: "Temporary stays, room shares", borderColor: "bg-fuchsia-500", badgeColors: "bg-fuchsia-100 text-fuchsia-800" },
+  { name: "Food", icon: Utensils, description: "Meal prep, cooking, baking", borderColor: "bg-emerald-500", badgeColors: "bg-emerald-100 text-emerald-800" },
+  { name: "Other", icon: ShieldQuestion, description: "Miscellaneous requests and offers", borderColor: "bg-gray-500", badgeColors: "bg-gray-100 text-gray-800" }
 ] as const;
 
 // Type for category names only, derived from the above

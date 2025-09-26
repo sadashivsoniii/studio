@@ -4,7 +4,8 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
-import type { Post, Category } from "@/types";
+import type { Post } from "@/types";
+import { categoryMap } from '@/types';
 import { MapPin, MessageSquare, CalendarDays } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
 import { cn, getInitials } from '@/lib/utils';
@@ -19,14 +20,17 @@ export function PostCard({ post }: PostCardProps) {
 
   const getFormattedUserName = (name?: string) => {
     if (!name) return 'Anonymous';
-    // Name format like "Rahul S." is already provided by mock data
     return name;
   };
 
-  const categoryColors = { border: 'bg-gray-500', badgeBg: 'bg-secondary', badgeText: 'text-secondary-foreground' };
+  const categoryInfo = post.category ? categoryMap[post.category] : null;
+  const categoryColors = {
+    border: categoryInfo?.borderColor || 'bg-muted',
+    badgeBg: categoryInfo?.badgeColors || 'bg-secondary',
+    badgeText: 'text-secondary-foreground', // Keeping text color consistent for now
+  };
 
   if (!user) {
-    // Render a placeholder or null if there's no user data for a post
     return null;
   }
 
@@ -104,5 +108,3 @@ export function PostCard({ post }: PostCardProps) {
     </Card>
   );
 }
-
-    
