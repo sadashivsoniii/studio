@@ -148,22 +148,25 @@ export default function HomePage() {
       <section className="py-16 md:py-20 bg-card rounded-xl shadow-xl">
         <h2 className="text-3xl sm:text-4xl font-semibold font-headline text-center mb-12 md:mb-16">How It Works</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center px-4 sm:px-6">
-          <div className="flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
-            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-6 ring-4 ring-primary/20">
+          <div className="relative flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
+             <div className="absolute -top-3 -left-3 flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-xl shadow-md">1</div>
+            <div className="relative p-5 bg-gradient-to-br from-primary/10 to-primary/20 rounded-full inline-flex items-center justify-center mb-6 ring-2 ring-primary/30">
               <Search className="h-10 w-10 text-primary" />
             </div>
             <h3 className="text-2xl font-semibold font-headline mb-3">Discover Needs & Skills</h3>
             <p className="text-base text-muted-foreground">Easily share what you need help with or how you can assist others in your local area.</p>
           </div>
-          <div className="flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
-             <div className="p-5 bg-accent/10 rounded-full inline-flex items-center justify-center mb-6 ring-4 ring-accent/20">
+          <div className="relative flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
+              <div className="absolute -top-3 -left-3 flex items-center justify-center h-10 w-10 rounded-full bg-accent text-accent-foreground font-bold text-xl shadow-md">2</div>
+             <div className="relative p-5 bg-gradient-to-br from-accent/10 to-accent/20 rounded-full inline-flex items-center justify-center mb-6 ring-2 ring-accent/30">
               <Users className="h-10 w-10 text-accent" />
             </div>
             <h3 className="text-2xl font-semibold font-headline mb-3">Connect Locally</h3>
             <p className="text-base text-muted-foreground">Find neighbors in your postal code area for quick, convenient, and meaningful connections.</p>
           </div>
-          <div className="flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
-            <div className="p-5 bg-primary/10 rounded-full inline-flex items-center justify-center mb-6 ring-4 ring-primary/20">
+          <div className="relative flex flex-col items-center p-6 rounded-lg hover:shadow-2xl transition-shadow duration-300 bg-background/50">
+             <div className="absolute -top-3 -left-3 flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-xl shadow-md">3</div>
+            <div className="relative p-5 bg-gradient-to-br from-primary/10 to-primary/20 rounded-full inline-flex items-center justify-center mb-6 ring-2 ring-primary/30">
               <Handshake className="h-10 w-10 text-primary" />
             </div>
             <h3 className="text-2xl font-semibold font-headline mb-3">Build Trust Together</h3>
@@ -205,5 +208,4 @@ export default function HomePage() {
     </div>
   );
 }
-
     
