@@ -22,7 +22,7 @@ export default function HomePage() {
   // In a real app, this would come from user profile or geolocation
   const currentUserPostalCode = mockUsers[0]?.postalCode || "90210";
 
-  const popularCategories = allCategoriesWithIcons.slice(0, 5); // Display first 5 categories for this section
+  const popularCategories = allCategoriesWithIcons.slice(0, 8); // Display first 8 categories for this section
 
 
   return (
@@ -56,8 +56,8 @@ export default function HomePage() {
             Find help or offer your skills in these popular categories
           </p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-          {popularCategories.map((category) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
+          {allCategoriesWithIcons.slice(0, 6).map((category) => (
             <CategoryCard key={category.name} category={category} />
           ))}
         </div>
