@@ -37,7 +37,7 @@ export function Footer() {
               </ul>
             </div>
              <div>
-              <h5 className="font-semibold font-headline mb-4 text-lg">Connect</h5>
+              <h5 className="font-semibold font-headline mb-4 text-lg">Connect with us</h5>
               <div className="flex space-x-4">
                 <a href="#" aria-label="Facebook" className="text-muted-foreground hover:text-primary transition-colors">
                   <Facebook className="h-6 w-6" />
