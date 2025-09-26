@@ -17,6 +17,7 @@ import { StarRatingDisplay } from '@/components/star-rating-display';
 import { Progress } from "@/components/ui/progress";
 import type { Post } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { getInitials } from '@/lib/utils';
 
 
 export default function UserProfilePage({ params: paramsProp }: { params: { id: string } }) {
@@ -59,13 +60,14 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
   };
 
   const isCurrentUserProfile = user.id === mockUsers[0]?.id; // Mock: Check if this is the "logged-in" user's profile
+  const userInitials = getInitials(user?.name);
 
   return (
     <div className="space-y-6 sm:space-y-8">
       <Card className="shadow-xl overflow-hidden rounded-xl border-border/60">
         <div className="relative h-48 sm:h-60 bg-gradient-to-br from-primary/30 via-accent/20 to-secondary/30">
           <Image 
-            src={`https://placehold.co/1200x300.png`}
+            src={`https://picsum.photos/seed/${user.id}/1200/300`}
             alt={`${user.name}'s cover photo`}
             fill
             className="object-cover"
@@ -79,7 +81,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
           )}
           <div className="absolute bottom-0 left-4 sm:left-6 transform translate-y-1/2">
             <div className="relative group">
-              <UserAvatar user={user} className="h-28 w-28 sm:h-36 sm:w-36 border-[6px] border-card shadow-lg" />
+              <UserAvatar user={user} initials={userInitials} className="h-28 w-28 sm:h-36 sm:w-36 border-[6px] border-card shadow-lg" />
               {isCurrentUserProfile && (
                 <Button variant="outline" size="icon" className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-background/80 hover:bg-background shadow-md opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handlePlaceholderClick("Change avatar")}>
                   <Camera className="h-4 w-4" />
@@ -198,3 +200,5 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
     </div>
   );
 }
+
+    

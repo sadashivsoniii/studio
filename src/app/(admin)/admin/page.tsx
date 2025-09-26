@@ -20,10 +20,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import type { User, Post } from '@/types';
+import { getInitials } from '@/lib/utils';
+import { AlertDialogTrigger } from '@radix-ui/react-alert-dialog';
 
 export default function AdminDashboardPage() {
   const [mockUsers, setMockUsers] = useState<User[]>(initialMockUsers.map(u => ({...u, isBannedDemo: false})));
@@ -39,7 +40,7 @@ export default function AdminDashboardPage() {
     ));
     toast({
       title: "User Banned",
-      description: `User ${userId} has been banned.`,
+      description: `User with ID ${userId} has been banned.`,
       variant: "destructive",
     });
   };
@@ -50,7 +51,7 @@ export default function AdminDashboardPage() {
     ));
     toast({
       title: "Post Moderated",
-      description: `Post ${postId} has been flagged for moderation.`,
+      description: `Post with ID ${postId} has been flagged for moderation.`,
     });
   }
 
@@ -100,7 +101,7 @@ export default function AdminDashboardPage() {
             <p className="text-xs text-muted-foreground">{reportedPostsCount > 0 ? 'Requires attention' : 'No active reports'}</p>
           </CardContent>
            <CardFooter className="pt-2 pb-0">
-             <Button variant="outline" size="xs" className="w-full text-xs" disabled={reportedPostsCount === 0}>View Reports</Button>
+             <Button variant="outline" size="xs" className="w-full text-xs">View Reports</Button>
            </CardFooter>
         </Card>
          <Card className="shadow-md hover:shadow-lg transition-shadow">
@@ -136,7 +137,7 @@ export default function AdminDashboardPage() {
                 {recentUsers.map(user => (
                   <TableRow key={user.id}>
                     <TableCell>
-                      <UserAvatar user={user} className="h-8 w-8"/>
+                      <UserAvatar user={user} initials={getInitials(user.name)} className="h-8 w-8"/>
                     </TableCell>
                     <TableCell className="font-medium">
                        <Link href={`/profile/${user.id}`} className="hover:underline" passHref>
@@ -158,7 +159,7 @@ export default function AdminDashboardPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" disabled={user.isBannedDemo}>
+                          <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10">
                             <Ban className="h-3 w-3"/>
                           </Button>
                         </AlertDialogTrigger>
@@ -220,7 +221,7 @@ export default function AdminDashboardPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                           <Button variant="outline" size="sm" className="text-yellow-600 hover:bg-yellow-500/10" disabled={post.isModeratedDemo}>
+                           <Button variant="outline" size="sm" className="text-yellow-600 hover:bg-yellow-500/10">
                             <AlertTriangle className="h-3 w-3"/>
                           </Button>
                         </AlertDialogTrigger>
@@ -250,9 +251,11 @@ export default function AdminDashboardPage() {
       </section>
        <CardFooter className="text-center block pt-6">
            <p className="text-sm text-muted-foreground">
-            Welcome to the admin panel. All actions performed here are currently in-memory and will reset on page refresh.
+            Welcome to the admin panel. All actions performed here are for demonstration and will reset on page refresh.
           </p>
         </CardFooter>
     </div>
   );
 }
+
+    

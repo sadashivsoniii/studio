@@ -16,6 +16,7 @@ import {
 import { mockUsers } from '@/lib/mock-data'; 
 import { User as UserIcon, LogOut, Settings, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { getInitials } from '@/lib/utils';
 
 const currentUser = mockUsers[0]; 
 const isAdmin = currentUser?.id === 'user1';
@@ -37,12 +38,6 @@ export function UserNav() {
         <Button variant="outline">Login</Button>
       </Link>
     );
-  }
-
-  const getInitials = (name: string) => {
-    const names = name.split(' ');
-    if (names.length === 1) return names[0][0].toUpperCase();
-    return names[0][0].toUpperCase() + names[names.length - 1][0].toUpperCase();
   }
 
   return (
@@ -102,3 +97,5 @@ export function UserNav() {
     </DropdownMenu>
   );
 }
+
+    

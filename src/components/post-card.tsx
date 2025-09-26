@@ -1,13 +1,13 @@
 
 import Link from 'next/link';
-import { Card, CardContent, CardFooter } from "@/components/ui/card"; // Removed CardHeader, CardTitle
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import type { Post, Category } from "@/types";
-import { MapPin, MessageSquare, CalendarDays, Eye } from 'lucide-react'; // Added MessageSquare, Eye
-import { formatDistanceToNow, format } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { MapPin, MessageSquare, CalendarDays } from "lucide-react";
+import { formatDistanceToNow } from 'date-fns';
+import { cn, getInitials } from '@/lib/utils';
 import { StarRatingDisplay } from './star-rating-display';
 
 interface PostCardProps {
@@ -23,27 +23,14 @@ export function PostCard({ post }: PostCardProps) {
     return name;
   };
 
-  const getCategoryColors = (category?: Category): { border: string; badgeBg: string; badgeText: string } => {
-    switch (category) {
-      case 'Education':
-        return { border: 'bg-purple-500', badgeBg: 'bg-purple-100', badgeText: 'text-purple-700' };
-      case 'Lending':
-        return { border: 'bg-blue-500', badgeBg: 'bg-blue-100', badgeText: 'text-blue-700' };
-      case 'Errands':
-        return { border: 'bg-yellow-500', badgeBg: 'bg-yellow-100', badgeText: 'text-yellow-700' };
-      case 'Repairs':
-        return { border: 'bg-indigo-500', badgeBg: 'bg-indigo-100', badgeText: 'text-indigo-700' };
-      case 'Tech Help':
-        return { border: 'bg-pink-500', badgeBg: 'bg-pink-100', badgeText: 'text-pink-700' };
-      case 'Gardening':
-        return { border: 'bg-green-500', badgeBg: 'bg-green-100', badgeText: 'text-green-700' };
-      // Add other categories from image if needed
-      default:
-        return { border: 'bg-gray-500', badgeBg: 'bg-secondary', badgeText: 'text-secondary-foreground' };
-    }
-  };
+  const categoryColors = { border: 'bg-gray-500', badgeBg: 'bg-secondary', badgeText: 'text-secondary-foreground' };
 
-  const categoryColors = getCategoryColors(post.category);
+  if (!user) {
+    // Render a placeholder or null if there's no user data for a post
+    return null;
+  }
+
+  const userInitials = getInitials(user.name);
 
   return (
     <Card className="group flex flex-col h-full shadow-md hover:shadow-xl transition-all duration-300 ease-in-out rounded-lg overflow-hidden border border-border/70 hover:-translate-y-1">
@@ -52,7 +39,7 @@ export function PostCard({ post }: PostCardProps) {
       <CardContent className="p-4 flex-grow flex flex-col space-y-2">
         <div className="flex justify-between items-start mb-1">
           <div className="flex items-center space-x-2">
-            <UserAvatar user={user} className="h-9 w-9" />
+            <UserAvatar user={user} initials={userInitials} className="h-9 w-9" />
             <div>
               <p className="text-sm font-semibold text-foreground">{getFormattedUserName(user?.name)}</p>
               {user?.averageRating !== undefined && (
@@ -76,7 +63,7 @@ export function PostCard({ post }: PostCardProps) {
           </Link>
         </h3>
 
-        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed min-h-[3.75rem]"> {/* Ensure minimum height for description */}
+        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed min-h-[3.75rem]">
           {post.description}
         </p>
 
@@ -108,7 +95,7 @@ export function PostCard({ post }: PostCardProps) {
               </>
             ) : (
               <>
-                 Contact {/* Image shows "Contact" for offers, no icon */}
+                 Contact
               </>
             )}
           </Button>
@@ -117,3 +104,5 @@ export function PostCard({ post }: PostCardProps) {
     </Card>
   );
 }
+
+    

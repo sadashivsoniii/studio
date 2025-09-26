@@ -87,12 +87,14 @@ export const mockUsers: User[] = rawBaseUsersData.map(baseUser => {
   };
 });
 
+const userMap = new Map(mockUsers.map(user => [user.id, user]));
+
 export const mockReviews: Review[] = rawReviewsData.map(rawReview => ({
   ...rawReview,
-  reviewer: mockUsers.find(u => u.id === rawReview.reviewerId),
+  reviewer: userMap.get(rawReview.reviewerId),
 }));
 
-export const mockPosts: Post[] = [
+const rawPostsData: Omit<Post, 'user'>[] = [
   {
     id: 'request1',
     userId: 'user1',
@@ -102,7 +104,6 @@ export const mockPosts: Post[] = [
     category: 'Education',
     postalCode: '90210',
     createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    user: mockUsers.find(u => u.id === 'user1'),
     status: 'open',
     compensation: '₹300 per hour',
     distanceMock: '0.8 km away',
@@ -117,7 +118,6 @@ export const mockPosts: Post[] = [
     category: 'Lending',
     postalCode: '90211',
     createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-    user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
     compensation: 'Borrow for 1 day',
     distanceMock: '1.2 km away',
@@ -132,7 +132,6 @@ export const mockPosts: Post[] = [
     category: 'Errands',
     postalCode: '90210',
     createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-    user: mockUsers.find(u => u.id === 'user3'),
     status: 'open',
     compensation: '₹200 + grocery cost',
     distanceMock: '0.5 km away',
@@ -147,7 +146,6 @@ export const mockPosts: Post[] = [
     category: 'Education',
     postalCode: '90212',
     createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-    user: mockUsers.find(u => u.id === 'user4'),
     status: 'open',
     compensation: '₹400 per hour',
     distanceMock: '0.3 km away'
@@ -161,7 +159,6 @@ export const mockPosts: Post[] = [
     category: 'Repairs',
     postalCode: '90210',
     createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-    user: mockUsers.find(u => u.id === 'user5'),
     status: 'open',
     compensation: '₹500 per hour',
     distanceMock: '1.1 km away'
@@ -175,7 +172,6 @@ export const mockPosts: Post[] = [
     category: 'Tech Help',
     postalCode: '90211',
     createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-    user: mockUsers.find(u => u.id === 'user6'),
     status: 'open',
     compensation: '₹350 per hour',
     distanceMock: '0.7 km away'
@@ -189,7 +185,6 @@ export const mockPosts: Post[] = [
     category: 'Errands',
     postalCode: '90212',
     createdAt: new Date(Date.now() - 3600000 * 8).toISOString(),
-    user: mockUsers.find(u => u.id === 'user7'),
     status: 'open',
     compensation: '₹150 per trip',
     distanceMock: '0.9 km away'
@@ -203,7 +198,6 @@ export const mockPosts: Post[] = [
     category: 'Gardening',
     postalCode: '90210',
     createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-    user: mockUsers.find(u => u.id === 'user1'), 
     status: 'open',
     compensation: 'Volunteer / Barter',
     distanceMock: '1.2 km away'
@@ -217,7 +211,6 @@ export const mockPosts: Post[] = [
     category: 'Repairs',
     postalCode: '90211',
     createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-    user: mockUsers.find(u => u.id === 'user2'),
     status: 'completed',
     compensation: '₹2500 fixed',
     distanceMock: 'N/A'
@@ -231,7 +224,6 @@ export const mockPosts: Post[] = [
     category: 'Lending',
     postalCode: '90211',
     createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-    user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
     compensation: '₹500 deposit (Free to borrow)',
     distanceMock: '1.0 km away'
@@ -245,12 +237,17 @@ export const mockPosts: Post[] = [
     category: 'Moving',
     postalCode: '90210',
     createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(),
-    user: mockUsers.find(u => u.id === 'user3'),
     status: 'open',
     scheduledTime: new Date(Date.now() + 86400000 * 1.5).toISOString(),
     compensation: 'Pizza & gratitude!',
     distanceMock: 'Next Street'
   },
 ];
+
+// Attach the full user object to each post
+export const mockPosts: Post[] = rawPostsData.map(post => ({
+  ...post,
+  user: userMap.get(post.userId),
+}));
 
     
