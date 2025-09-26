@@ -143,3 +143,4 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
 }
 
     
+    
