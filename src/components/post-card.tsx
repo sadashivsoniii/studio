@@ -46,7 +46,7 @@ export function PostCard({ post }: PostCardProps) {
   const categoryColors = getCategoryColors(post.category);
 
   return (
-    <Card className="flex flex-col h-full shadow-lg hover:shadow-xl transition-shadow duration-200 ease-in-out rounded-lg overflow-hidden border border-border/70">
+    <Card className="group flex flex-col h-full shadow-md hover:shadow-xl transition-all duration-300 ease-in-out rounded-lg overflow-hidden border border-border/70 hover:-translate-y-1">
       <div className={cn("h-1.5 w-full", categoryColors.border)} />
 
       <CardContent className="p-4 flex-grow flex flex-col space-y-2">
@@ -70,7 +70,7 @@ export function PostCard({ post }: PostCardProps) {
           </div>
         </div>
 
-        <h3 className="text-lg font-semibold leading-snug hover:text-primary transition-colors line-clamp-2 flex-grow">
+        <h3 className="text-lg font-semibold leading-snug group-hover:text-primary transition-colors line-clamp-2 flex-grow">
           <Link href={`/post/${post.id}`} passHref>
             {post.title}
           </Link>
