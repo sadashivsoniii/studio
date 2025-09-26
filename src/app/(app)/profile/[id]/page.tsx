@@ -54,8 +54,8 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
 
   const handlePlaceholderClick = (feature: string) => {
     toast({
-      title: "Feature In Progress",
-      description: `${feature} functionality will be available soon.`,
+      title: "Demonstration Feature",
+      description: `${feature} is a placeholder. A backend implementation is required for this to work.`,
     })
   };
 
@@ -75,7 +75,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
             priority
           />
           {isCurrentUserProfile && (
-            <Button variant="outline" size="sm" className="absolute top-4 right-4 bg-background/70 hover:bg-background text-xs shadow-md" onClick={() => handlePlaceholderClick("Change cover photo")}>
+            <Button variant="outline" size="sm" className="absolute top-4 right-4 bg-background/70 hover:bg-background text-xs shadow-md" onClick={() => handlePlaceholderClick("Changing cover photo")}>
               <Camera className="mr-1.5 h-3.5 w-3.5" /> Change Cover
             </Button>
           )}
@@ -83,7 +83,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
             <div className="relative group">
               <UserAvatar user={user} initials={userInitials} className="h-28 w-28 sm:h-36 sm:w-36 border-[6px] border-card shadow-lg" />
               {isCurrentUserProfile && (
-                <Button variant="outline" size="icon" className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-background/80 hover:bg-background shadow-md opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handlePlaceholderClick("Change avatar")}>
+                <Button variant="outline" size="icon" className="absolute bottom-1 right-1 h-8 w-8 rounded-full bg-background/80 hover:bg-background shadow-md opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handlePlaceholderClick("Changing the avatar")}>
                   <Camera className="h-4 w-4" />
                   <span className="sr-only">Change Avatar</span>
                 </Button>
@@ -120,7 +120,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
               {isCurrentUserProfile ? (
-                 <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" onClick={() => handlePlaceholderClick("Edit profile")}>
+                 <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" onClick={() => handlePlaceholderClick("Editing the profile")}>
                    <Edit3 className="mr-2 h-4 w-4" /> Edit Profile
                  </Button>
               ) : (
@@ -200,5 +200,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
     </div>
   );
 }
+
+    
 
     

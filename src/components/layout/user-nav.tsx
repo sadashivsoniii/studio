@@ -27,7 +27,7 @@ export function UserNav() {
   const handleActionClick = (e: React.MouseEvent, feature: string) => {
     e.preventDefault();
     toast({
-      title: 'Action Required',
+      title: 'Demonstration Feature',
       description: `${feature} requires a backend to be fully implemented.`,
     });
   };
@@ -97,5 +97,7 @@ export function UserNav() {
     </DropdownMenu>
   );
 }
+
+    
 
     
