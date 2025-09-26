@@ -90,7 +90,7 @@ export default function LoginPage() {
       <CardFooter className="text-center text-sm pb-8 px-6 sm:px-8">
         <p className="text-muted-foreground w-full">
           Don&apos;t have an account?{' '}
-          <Link href="#" className="text-primary hover:underline font-medium" tabIndex={-1}>
+          <Link href="/signup" className="text-primary hover:underline font-medium" tabIndex={-1}>
             Sign Up
           </Link>
         </p>
