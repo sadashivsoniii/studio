@@ -47,17 +47,15 @@ export default function HomePage() {
       </section>
 
       {/* Browse by Category Section */}
-      <section className="py-12 md:py-16">
-        <div className="text-center mb-10 md:mb-12">
-          <h2 className="text-3xl sm:text-4xl font-semibold font-headline mb-3">
-            Browse by <span className="bg-gradient-to-r from-blue-500 via-primary to-purple-600 bg-clip-text text-transparent">Category</span>
-          </h2>
-          <p className="text-md sm:text-lg text-muted-foreground max-w-xl mx-auto">
+      <section>
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-semibold font-headline">Browse by Category</h2>
+          <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
             Find help or offer your skills in these popular categories
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
-          {allCategoriesWithIcons.slice(0, 6).map((category) => (
+          {popularCategories.map((category) => (
             <CategoryCard key={category.name} category={category} />
           ))}
         </div>

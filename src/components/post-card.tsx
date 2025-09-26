@@ -24,11 +24,6 @@ export function PostCard({ post }: PostCardProps) {
   };
 
   const categoryInfo = post.category ? categoryMap[post.category] : null;
-  const categoryColors = {
-    border: categoryInfo?.borderColor || 'bg-muted',
-    badgeBg: categoryInfo?.badgeColors || 'bg-secondary',
-    badgeText: 'text-secondary-foreground',
-  };
 
   if (!user) {
     return null;
@@ -37,9 +32,7 @@ export function PostCard({ post }: PostCardProps) {
   const userInitials = getInitials(user.name);
 
   return (
-    <Card className="group flex flex-col h-full shadow-md hover:shadow-xl transition-all duration-300 ease-in-out rounded-lg overflow-hidden border border-border/70 hover:-translate-y-1">
-      <div className={cn("h-1.5 w-full", categoryColors.border)} />
-
+    <Card className="group flex flex-col h-full shadow-md hover:shadow-xl transition-all duration-300 ease-in-out rounded-lg overflow-hidden border-border/70 hover:-translate-y-1">
       <CardContent className="p-4 flex-grow flex flex-col space-y-2">
         <div className="flex justify-between items-start mb-1">
           <div className="flex items-center space-x-2">
@@ -53,7 +46,7 @@ export function PostCard({ post }: PostCardProps) {
           </div>
           <div className="text-right">
             {post.category && (
-              <Badge variant="outline" className={cn("font-medium text-xs py-0.5 px-1.5 border-none", categoryColors.badgeBg, categoryColors.badgeText)}>
+              <Badge variant="outline" className={cn("font-medium text-xs py-0.5 px-1.5")}>
                 {post.category}
               </Badge>
             )}
