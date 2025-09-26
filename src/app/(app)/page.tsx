@@ -22,7 +22,7 @@ export default function HomePage() {
   // In a real app, this would come from user profile or geolocation
   const currentUserPostalCode = mockUsers[0]?.postalCode || "90210";
 
-  const popularCategories = allCategoriesWithIcons.slice(0, 8); // Display first 8 categories for this section
+  const popularCategories = allCategoriesWithIcons.slice(0, 5); // Display first 5 categories for this section
 
 
   return (
@@ -205,4 +205,3 @@ export default function HomePage() {
     </div>
   );
 }
-

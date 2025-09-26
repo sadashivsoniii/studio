@@ -70,13 +70,13 @@ export function PostCard({ post }: PostCardProps) {
           </div>
         </div>
 
-        <h3 className="text-base font-semibold leading-snug hover:text-primary transition-colors line-clamp-2 flex-grow">
+        <h3 className="text-lg font-semibold leading-snug hover:text-primary transition-colors line-clamp-2 flex-grow">
           <Link href={`/post/${post.id}`} passHref>
             {post.title}
           </Link>
         </h3>
 
-        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed min-h-[2.5rem]"> {/* Ensure minimum height for description */}
+        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed min-h-[3.75rem]"> {/* Ensure minimum height for description */}
           {post.description}
         </p>
 
@@ -96,7 +96,7 @@ export function PostCard({ post }: PostCardProps) {
         </div>
       </CardContent>
 
-      <CardFooter className="border-t p-3 mt-auto flex justify-between items-center bg-slate-50">
+      <CardFooter className="border-t p-3 mt-auto flex justify-between items-center bg-card">
         <div className="text-sm font-semibold text-primary">
           {post.compensation || (post.type === 'offer' ? 'View Details' : 'View Request')}
         </div>
