@@ -25,7 +25,7 @@ export function Footer() {
               <h5 className="font-semibold font-headline mb-4 text-lg">Quick Links</h5>
               <ul className="space-y-3 text-sm">
                 <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">About Us</Link></li>
-                <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
+                <li><a href="mailto:support@neighborly.app" className="text-muted-foreground hover:text-primary transition-colors">Contact</a></li>
                 <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">FAQ</Link></li>
               </ul>
             </div>
@@ -64,4 +64,3 @@ export function Footer() {
     </footer>
   );
 }
-
