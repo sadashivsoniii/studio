@@ -84,7 +84,7 @@ export function PostForm() {
     defaultValues: {
       title: initialTitle,
       description: "",
-      type: initialType && ["request", "offer"].includes(initialType) ? initialType : undefined,
+      type: initialType ?? undefined,
       category: initialCategory && categories.map(c=>c.name).includes(initialCategory) ? initialCategory : undefined,
       postalCode: "",
       compensation: "",
@@ -94,15 +94,19 @@ export function PostForm() {
   const selectedType = form.watch("type");
 
   useEffect(() => {
+    // This effect runs when searchParams change, allowing AI suggestions to pre-fill the form.
+    const title = searchParams.get("title") || "";
+    const category = searchParams.get("category") as Category | null;
+    const type = searchParams.get("type") as "request" | "offer" | null;
+
+    // Reset form with new values from URL, but keep existing form state if no new values are provided.
     form.reset({
-      title: searchParams.get("title") || "",
-      description: "",
-      type: (searchParams.get("type") as "request" | "offer" | undefined) || form.getValues("type") || undefined,
-      category: (searchParams.get("category") as Category | undefined) || undefined,
-      postalCode: "",
-      compensation: "",
-      scheduledTime: undefined,
+      ...form.getValues(), // Keep existing values
+      title: title || form.getValues("title"),
+      type: type ?? form.getValues("type"),
+      category: category && categories.map(c => c.name).includes(category) ? category : form.getValues("category"),
     });
+
   }, [searchParams, form]);
 
 
@@ -111,15 +115,22 @@ export function PostForm() {
     const submissionData: CreatePostInput = {
       ...data,
       category: data.category || undefined,
-      postalCode: data.postalCode || "N/A",
+      postalCode: data.postalCode || "N/A", // This should be fetched from user profile in a real app
       compensation: data.compensation || undefined,
       scheduledTime: data.scheduledTime ? data.scheduledTime.toISOString() : undefined,
     };
     
     try {
       await createPostAction(submissionData);
+      // The redirect is handled inside the server action, but we can show a toast here as feedback.
+      toast({
+        title: "Post Submitted!",
+        description: "Your post is now live. Redirecting...",
+      });
     } catch (error: any) {
+      // The server action's redirect might be caught as an error on the client
       if (error.digest?.startsWith('NEXT_REDIRECT')) {
+        // This is expected. The redirect will happen. No need to do anything.
       } else {
         console.error("Failed to submit post:", error);
         toast({
@@ -134,12 +145,14 @@ export function PostForm() {
 
   const handleCancel = () => {
     form.reset();
+    router.back();
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto shadow-xl">
+    <Card className="w-full max-w-2xl mx-auto shadow-xl border-border/60">
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Create a New Post</CardTitle>
+        <CardDescription>Share what you need or what you can offer to your community.</CardDescription>
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -149,6 +162,7 @@ export function PostForm() {
               name="type"
               render={({ field }) => (
                 <FormItem className="space-y-3">
+                   <FormLabel>What kind of post is this?</FormLabel>
                   <FormControl>
                     <div className="grid grid-cols-2 gap-2 sm:gap-4">
                        <Button
@@ -200,7 +214,7 @@ export function PostForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Category</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                   <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a category" />
@@ -254,7 +268,7 @@ export function PostForm() {
               )}
             />
           </CardContent>
-          <CardFooter className="flex justify-end gap-2 pt-8">
+          <CardFooter className="flex justify-end gap-2 pt-8 border-t">
             <Button type="button" variant="outline" onClick={handleCancel} disabled={isLoading}>
               Cancel
             </Button>
@@ -268,5 +282,3 @@ export function PostForm() {
     </Card>
   );
 }
-
-    

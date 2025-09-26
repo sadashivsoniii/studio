@@ -75,11 +75,11 @@ export function AiSuggestions() {
   };
 
   return (
-    <Card className="w-full shadow-lg">
+    <Card className="w-full shadow-lg border-border/60 bg-card">
       <CardHeader>
-        <div className="flex items-center space-x-2">
-          <Lightbulb className="h-6 w-6 text-primary" />
-          <CardTitle className="font-headline">Local Need Ideas</CardTitle>
+        <div className="flex items-center space-x-3">
+          <Lightbulb className="h-8 w-8 text-primary" />
+          <CardTitle className="font-headline text-2xl">Local Need Ideas</CardTitle>
         </div>
         <CardDescription>Enter your postal code to get AI-powered suggestions for common needs in your area. Click a suggestion to start a new post!</CardDescription>
       </CardHeader>
@@ -91,14 +91,19 @@ export function AiSuggestions() {
               name="postalCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Postal Code</FormLabel>
+                  <FormLabel className="font-semibold">Your Postal Code</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., 90210" {...field} />
+                    <Input placeholder="e.g., 90210" {...field} className="max-w-xs" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+             <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Get Suggestions
+            </Button>
+            
             {error && (
               <Alert variant="destructive">
                 <AlertTitle>Error</AlertTitle>
@@ -106,34 +111,30 @@ export function AiSuggestions() {
               </Alert>
             )}
             {suggestions && suggestions.length > 0 && (
-              <div>
-                <h4 className="font-medium mb-2 text-sm">Suggested Needs:</h4>
-                <ul className="space-y-2">
+              <div className="pt-4">
+                <h4 className="font-semibold mb-3 text-md">Suggested Needs:</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {suggestions.map((suggestion, index) => (
-                    <li key={index}>
-                      <Button 
-                        variant="outline" 
-                        className="w-full justify-start text-left h-auto py-2"
+                    <button
+                        type="button"
+                        key={index}
                         onClick={() => handleSuggestionClick(suggestion.title, suggestion.category)}
-                      >
-                        <span className="flex-grow">{suggestion.title} {suggestion.category && <span className="text-xs text-muted-foreground ml-1">({suggestion.category})</span>}</span>
-                        <ArrowRight className="h-4 w-4 ml-2 text-primary" />
-                      </Button>
-                    </li>
+                        className="w-full text-left p-3 rounded-md border bg-background hover:bg-accent hover:border-primary/50 transition-all flex justify-between items-center group"
+                    >
+                        <div>
+                            <p className="font-medium text-sm">{suggestion.title}</p>
+                            {suggestion.category && <p className="text-xs text-muted-foreground">{suggestion.category}</p>}
+                        </div>
+                        <ArrowRight className="h-4 w-4 ml-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
              {suggestions && suggestions.length === 0 && !isLoading && (
-              <p className="text-sm text-muted-foreground">No specific suggestions found for this area. Feel free to post any need you have!</p>
+              <p className="text-sm text-muted-foreground pt-4">No specific suggestions found for this area. Feel free to post any need you have!</p>
             )}
           </CardContent>
-          <CardFooter>
-            <Button type="submit" disabled={isLoading} className="w-full">
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Get Suggestions
-            </Button>
-          </CardFooter>
         </form>
       </Form>
     </Card>

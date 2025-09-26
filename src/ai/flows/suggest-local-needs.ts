@@ -22,7 +22,7 @@ export type SuggestLocalNeedsInput = z.infer<typeof SuggestLocalNeedsInputSchema
 
 const SuggestedItemSchema = z.object({
   title: z.string().describe('The suggested need or service, e.g., "Math tutoring for grade 10".'),
-  category: z.enum(categories).optional().describe('The most relevant category for the suggestion from the provided list.'),
+  category: z.enum(categories.map(c => c.name) as [string, ...string[]]).optional().describe('The most relevant category for the suggestion from the provided list.'),
 });
 
 const SuggestLocalNeedsOutputSchema = z.array(SuggestedItemSchema).describe('A list of suggested needs based on the postal code, each with a title and an optional category.');
@@ -37,7 +37,7 @@ const prompt = ai.definePrompt({
   input: {schema: SuggestLocalNeedsInputSchema},
   output: {schema: SuggestLocalNeedsOutputSchema},
   prompt: `You are a helpful assistant that suggests common needs in a specific geographic area.
-  Available categories are: ${categories.join(', ')}.
+  Available categories are: ${categories.map(c=>c.name).join(', ')}.
 
   Given the postal code: {{{postalCode}}}, what are some common needs that people in this area might have?
   Return a list of 5-10 items. For each item, provide a 'title' for the need and optionally a 'category' from the available categories list if one fits well.
