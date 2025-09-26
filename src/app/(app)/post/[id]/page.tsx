@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { mockPosts, mockUsers } from "@/lib/mock-data";
-import { ArrowLeft, CalendarDays, Mail, MapPin, MessageSquare, UserCircle } from "lucide-react";
+import { ArrowLeft, CalendarDays, Share2, MapPin, MessageSquare, UserCircle } from "lucide-react";
 import { format } from 'date-fns';
 
 export default function PostDetailPage({ params }: { params: { id: string } }) {
@@ -29,91 +29,117 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
   const user = mockUsers.find(u => u.id === post.userId);
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <Link href="/" passHref className="mb-6 inline-block">
-        <Button variant="outline">
+    <div className="max-w-4xl mx-auto space-y-6">
+      <Link href="/" passHref className="inline-block">
+        <Button variant="outline" className="flex items-center">
           <ArrowLeft className="mr-2 h-4 w-4" /> Back to All Posts
         </Button>
       </Link>
 
-      <Card className="shadow-xl">
-        <CardHeader>
-          <Badge variant={post.type === 'offer' ? 'default' : 'secondary'} className="capitalize w-fit mb-2">
-            {post.type}
-          </Badge>
-          <CardTitle className="font-headline text-2xl sm:text-3xl">{post.title}</CardTitle>
-          <div className="flex flex-wrap items-center space-x-2 text-sm text-muted-foreground pt-1">
-            <MapPin className="h-4 w-4" />
-            <span>{post.postalCode}</span>
-            <span className="mx-1 hidden sm:inline">&bull;</span>
-            <CalendarDays className="h-4 w-4 mt-1 sm:mt-0" />
-            <span className="mt-1 sm:mt-0">Posted on {format(new Date(post.createdAt), "MMMM d, yyyy")}</span>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="relative h-48 sm:h-64 w-full rounded-lg overflow-hidden bg-muted">
-             <Image 
-                src={`https://placehold.co/800x400.png`} 
-                alt={post.title} 
-                fill
-                className="object-cover"
-                data-ai-hint={post.category || "community service"}
-                priority
-             />
-          </div>
-
-          <p className="text-base leading-relaxed whitespace-pre-line">{post.description}</p>
-          
-          {post.category && (
-            <div>
-              <h3 className="font-semibold text-sm mb-1">Category:</h3>
-              <Badge variant="outline">{post.category}</Badge>
-            </div>
-          )}
-
-          {post.status && (
-            <div>
-              <h3 className="font-semibold text-sm mb-1">Status:</h3>
-              <Badge variant="outline" className="capitalize bg-accent/20 text-accent-foreground">{post.status}</Badge>
-            </div>
-          )}
-
-           {post.scheduledTime && (
-            <div>
-              <h3 className="font-semibold text-sm mb-1">Scheduled Time:</h3>
-              <p className="text-sm text-muted-foreground flex items-center">
-                <CalendarDays className="h-4 w-4 mr-2" />
-                {format(new Date(post.scheduledTime), "MMMM d, yyyy 'at' h:mm a")}
-              </p>
-            </div>
-          )}
-          
-          <Separator />
-
-          <div>
-            <h3 className="font-headline text-xl mb-3">Posted By</h3>
-            {user ? (
-              <Link href={`/profile/${user.id}`} passHref>
-                <div className="flex items-center space-x-3 p-3 rounded-md hover:bg-secondary transition-colors cursor-pointer">
-                  <UserAvatar user={user} className="h-12 w-12" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <Card className="shadow-xl rounded-xl">
+            <CardHeader className="p-5 sm:p-6">
+              <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-semibold">{user.name}</p>
-                    <p className="text-xs text-muted-foreground">{user.postalCode}</p>
+                    <Badge variant={post.type === 'offer' ? 'default' : 'secondary'} className="capitalize w-fit mb-3 text-sm py-1 px-3">
+                      {post.type}
+                    </Badge>
+                    <CardTitle className="font-headline text-3xl sm:text-4xl">{post.title}</CardTitle>
                   </div>
-                </div>
-              </Link>
-            ) : (
-              <p className="text-muted-foreground">User information not available.</p>
-            )}
-          </div>
-        </CardContent>
-        <CardFooter className="border-t pt-4">
-          <Button className="w-full" size="lg" disabled>
-            <MessageSquare className="mr-2 h-5 w-5" />
-            Contact {user?.name?.split(' ')[0] || 'Poster'} (Chat Coming Soon)
-          </Button>
-        </CardFooter>
-      </Card>
+                   <Button variant="outline" size="icon" className="shrink-0" disabled>
+                      <Share2 className="h-5 w-5" />
+                      <span className="sr-only">Share Post</span>
+                  </Button>
+              </div>
+               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground pt-2">
+                <div className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /><span>{post.postalCode}</span></div>
+                <span className="hidden sm:inline">&bull;</span>
+                <div className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /><span>Posted {format(new Date(post.createdAt), "MMMM d, yyyy")}</span></div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-5 sm:p-6 space-y-6">
+              <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-muted">
+                 <Image 
+                    src={`https://picsum.photos/seed/${post.id}/800/450`}
+                    alt={post.title} 
+                    fill
+                    className="object-cover"
+                    data-ai-hint={post.category || "community service"}
+                    priority
+                 />
+              </div>
+
+              <div>
+                <h3 className="font-headline text-lg font-semibold mb-2">Description</h3>
+                <p className="text-base leading-relaxed whitespace-pre-line">{post.description}</p>
+              </div>
+              
+              <Separator />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {post.category && (
+                  <div>
+                    <h3 className="font-semibold text-sm mb-2 text-muted-foreground">Category</h3>
+                    <Badge variant="outline" className="text-base py-1 px-3">{post.category}</Badge>
+                  </div>
+                )}
+                 {post.compensation && (
+                  <div>
+                    <h3 className="font-semibold text-sm mb-2 text-muted-foreground">Compensation</h3>
+                    <p className="font-semibold text-base">{post.compensation}</p>
+                  </div>
+                )}
+                 {post.status && (
+                  <div>
+                    <h3 className="font-semibold text-sm mb-2 text-muted-foreground">Status</h3>
+                    <Badge variant="outline" className="capitalize bg-accent/20 text-accent-foreground text-base py-1 px-3">{post.status}</Badge>
+                  </div>
+                )}
+                 {post.scheduledTime && (
+                  <div>
+                    <h3 className="font-semibold text-sm mb-2 text-muted-foreground">Scheduled Time</h3>
+                    <p className="text-sm text-muted-foreground flex items-center">
+                      <CalendarDays className="h-4 w-4 mr-2" />
+                      {format(new Date(post.scheduledTime), "MMMM d, yyyy 'at' h:mm a")}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-1 space-y-6">
+            <Card className="shadow-lg rounded-xl">
+               <CardHeader>
+                <CardTitle className="font-headline text-xl">Posted By</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {user ? (
+                  <Link href={`/profile/${user.id}`} passHref>
+                    <div className="flex items-center space-x-4 p-3 rounded-md hover:bg-secondary transition-colors cursor-pointer -m-3">
+                      <UserAvatar user={user} className="h-16 w-16" />
+                      <div>
+                        <p className="font-semibold text-lg">{user.name}</p>
+                        <p className="text-sm text-muted-foreground">{user.postalCode}</p>
+                      </div>
+                    </div>
+                  </Link>
+                ) : (
+                  <p className="text-muted-foreground">User information not available.</p>
+                )}
+              </CardContent>
+              <CardFooter>
+                 <Button className="w-full" size="lg" disabled>
+                  <MessageSquare className="mr-2 h-5 w-5" />
+                  Contact {user?.name?.split(' ')[0] || 'Poster'}
+                </Button>
+              </CardFooter>
+            </Card>
+        </div>
+      </div>
     </div>
   );
 }
+
+    

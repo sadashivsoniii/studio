@@ -2,13 +2,11 @@
 import type { User, Post, Review, Category, Sentiment } from '@/types';
 import { categories as appCategories } from '@/types';
 
-// --- Step 1: Define RAW base user data ---
-// This data should NOT be mutated.
 const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
   {
     id: 'user1',
-    name: 'Alice Wonderland', // Original name
-    avatarUrl: 'https://placehold.co/100x100.png',
+    name: 'Alice Wonderland',
+    avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026024d',
     dataAiHint: 'profile woman',
     postalCode: '90210',
     bio: 'Loves gardening and helping neighbors. Available on weekends.',
@@ -17,8 +15,8 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
   },
   {
     id: 'user2',
-    name: 'Bob The Builder', // Original name
-    avatarUrl: 'https://placehold.co/100x100.png',
+    name: 'Bob The Builder',
+    avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026704d',
     dataAiHint: 'profile man',
     postalCode: '90211',
     bio: 'Handy with tools and minor home repairs. Quick and reliable.',
@@ -27,21 +25,20 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
   },
   {
     id: 'user3',
-    name: 'Charlie Brown', // Original name
-    avatarUrl: 'https://placehold.co/100x100.png',
+    name: 'Charlie Brown',
+    avatarUrl: 'https://i.pravatar.cc/150?u=a04258114e29026702d',
     dataAiHint: 'profile child',
     postalCode: '90210',
     bio: 'Student offering math tutoring for K-8.',
     completionRate: 0.85,
     verified: false,
   },
-  { id: 'user4', name: 'Meera J. (Original)', postalCode: '90212', bio: 'Experienced language teacher.', verified: true, completionRate: 0.95, avatarUrl: 'https://placehold.co/100x100.png', dataAiHint: 'profile woman teacher' },
-  { id: 'user5', name: 'Ravi K. (Original)', postalCode: '90210', bio: 'Certified electrician.', verified: true, completionRate: 0.88, avatarUrl: 'https://placehold.co/100x100.png', dataAiHint: 'profile man worker' },
-  { id: 'user6', name: 'Sanya P. (Original)', postalCode: '90211', bio: 'IT professional offering tech help.', verified: true, completionRate: 0.90, avatarUrl: 'https://placehold.co/100x100.png', dataAiHint: 'profile woman tech' },
-  { id: 'user7', name: 'Arjun M. (Original)', postalCode: '90212', bio: 'Fast and reliable delivery services.', verified: true, completionRate: 0.97, avatarUrl: 'https://placehold.co/100x100.png', dataAiHint: 'profile man delivery' },
+  { id: 'user4', name: 'Meera J. (Original)', postalCode: '90212', bio: 'Experienced language teacher.', verified: true, completionRate: 0.95, avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026706d', dataAiHint: 'profile woman teacher' },
+  { id: 'user5', name: 'Ravi K. (Original)', postalCode: '90210', bio: 'Certified electrician.', verified: true, completionRate: 0.88, avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026707d', dataAiHint: 'profile man worker' },
+  { id: 'user6', name: 'Sanya P. (Original)', postalCode: '90211', bio: 'IT professional offering tech help.', verified: true, completionRate: 0.90, avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026708d', dataAiHint: 'profile woman tech' },
+  { id: 'user7', name: 'Arjun M. (Original)', postalCode: '90212', bio: 'Fast and reliable delivery services.', verified: true, completionRate: 0.97, avatarUrl: 'https://i.pravatar.cc/150?u=a042581f4e29026709d', dataAiHint: 'profile man delivery' },
 ];
 
-// --- Step 2: Define RAW reviews data (without reviewer objects yet) ---
 const rawReviewsData: Omit<Review, 'reviewer'>[] = [
   { id: 'review1', postId: 'post5', reviewerId: 'user1', revieweeId: 'user2', rating: 5, comment: 'Bob was super helpful and his tools were in great condition! Highly recommend.', createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), sentiment: 'positive'},
   { id: 'review2', postId: 'post5', reviewerId: 'user3', revieweeId: 'user2', rating: 4, comment: 'Great service, Bob was friendly. The saw was a bit old but worked fine.', createdAt: new Date(Date.now() - 86400000 * 0.5).toISOString(), sentiment: 'positive'},
@@ -51,17 +48,13 @@ const rawReviewsData: Omit<Review, 'reviewer'>[] = [
   { id: 'review6', postId: 'post7', reviewerId: 'user2', revieweeId: 'user3', rating: 2, comment: 'Charlie was late and the couch was heavier than described. Not a great experience.', createdAt: new Date(Date.now() - 86400000 * 0.1).toISOString(), sentiment: 'negative'},
   { id: 'review_mj', postId: 'offer1', reviewerId: 'user2', revieweeId: 'user4', rating: 5.0, comment: 'Meera is an excellent tutor!', createdAt: new Date().toISOString(), sentiment: 'positive' },
   { id: 'review_rk', postId: 'offer2', reviewerId: 'user1', revieweeId: 'user5', rating: 4.5, comment: 'Ravi fixed the wiring perfectly.', createdAt: new Date().toISOString(), sentiment: 'positive' },
-  { id: 'review_sp', postId: 'offer3', reviewerId: 'user3', revieweeId: 'user6', rating: 4.0, comment: 'Sanya was very helpful with my computer.', createdAt: new Date().toISOString(), sentiment: 'positive' },
+  { id: 'review_sp', postId: 'offer3', reviewerId: 'user3', revieweeId: 'user6', rating: 4.0, comment: 'Sanya was very helpful with my computer.', createdAt: new Date().toISOString(), sentiment: 'neutral' },
   { id: 'review_am', postId: 'offer4', reviewerId: 'user1', revieweeId: 'user7', rating: 5.0, comment: 'Arjun delivered on time, great service.', createdAt: new Date().toISOString(), sentiment: 'positive' },
 ];
 
-// --- Step 3: Create FINAL mockUsers ---
-// This involves copying rawBaseUsersData, applying name changes, and calculating ratings from rawReviewsData.
 export const mockUsers: User[] = rawBaseUsersData.map(baseUser => {
-  // Start with a copy of the base user to avoid mutating rawBaseUsersData
   const user = { ...baseUser };
 
-  // Apply name changes
   if (user.id === 'user1') { user.name = "Rahul S."; }
   if (user.id === 'user2') { user.name = "Anita P."; }
   if (user.id === 'user3') { user.name = "Vikram K."; }
@@ -79,7 +72,6 @@ export const mockUsers: User[] = rawBaseUsersData.map(baseUser => {
     averageRating = parseFloat((totalRating / reviewCount).toFixed(1));
   }
 
-  // Specific rating overrides to match image examples, if calculated ones differ
   if (user.id === 'user1') { averageRating = 4.0; }
   if (user.id === 'user2') { averageRating = 5.0; }
   if (user.id === 'user3') { averageRating = 4.5; }
@@ -95,25 +87,21 @@ export const mockUsers: User[] = rawBaseUsersData.map(baseUser => {
   };
 });
 
-// --- Step 4: Create FINAL mockReviews (with populated reviewer objects from final mockUsers) ---
 export const mockReviews: Review[] = rawReviewsData.map(rawReview => ({
   ...rawReview,
   reviewer: mockUsers.find(u => u.id === rawReview.reviewerId),
 }));
 
-
-// --- Step 5: Create FINAL mockPosts ---
-// These link to final mockUsers.
 export const mockPosts: Post[] = [
   {
     id: 'request1',
-    userId: 'user1', // Rahul S.
+    userId: 'user1',
     type: 'request',
     title: 'Math Tutor Needed for 8th Grade',
     description: 'Looking for someone who can help my son with algebra twice a week. Preferably someone with teaching experience.',
     category: 'Education',
     postalCode: '90210',
-    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(), // 2 hours ago
+    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
     user: mockUsers.find(u => u.id === 'user1'),
     status: 'open',
     compensation: '₹300 per hour',
@@ -122,13 +110,13 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'request2',
-    userId: 'user2', // Anita P.
+    userId: 'user2',
     type: 'request',
     title: 'Need to Borrow a Ladder',
     description: 'Looking to borrow an extension ladder for a day to fix some lights. Can pick up and return on the same day.',
     category: 'Lending',
     postalCode: '90211',
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(), // 5 hours ago
+    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
     compensation: 'Borrow for 1 day',
@@ -137,13 +125,13 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'request3',
-    userId: 'user3', // Vikram K.
+    userId: 'user3',
     type: 'request',
     title: 'Grocery Pickup for Elderly',
     description: 'Need someone to pick up groceries for my elderly parents this weekend. List is ready, can pay online.',
     category: 'Errands',
     postalCode: '90210',
-    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(), // Yesterday
+    createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
     user: mockUsers.find(u => u.id === 'user3'),
     status: 'open',
     compensation: '₹200 + grocery cost',
@@ -152,7 +140,7 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'offer1',
-    userId: 'user4', // Meera J.
+    userId: 'user4',
     type: 'offer',
     title: 'English & Hindi Tutor',
     description: 'Experienced language teacher offering lessons for all age groups. Specializing in conversation practice.',
@@ -166,7 +154,7 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'offer2',
-    userId: 'user5', // Ravi K.
+    userId: 'user5',
     type: 'offer',
     title: 'Electrical Repairs',
     description: 'Certified electrician offering services for home electrical issues. 10+ years of experience.',
@@ -180,7 +168,7 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'offer3',
-    userId: 'user6', // Sanya P.
+    userId: 'user6',
     type: 'offer',
     title: 'Computer Troubleshooting',
     description: 'IT professional offering help with computer issues, software installation, and basic training.',
@@ -194,7 +182,7 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'offer4',
-    userId: 'user7', // Arjun M.
+    userId: 'user7',
     type: 'offer',
     title: 'Delivery & Pickup Services',
     description: 'Available for local grocery shopping, food pickups. Fast and reliable.',
@@ -208,7 +196,7 @@ export const mockPosts: Post[] = [
   },
   {
     id: 'post1', 
-    userId: 'user1', // Rahul S.
+    userId: 'user1',
     type: 'offer',
     title: 'Weekend Gardening Help',
     description: 'I can help with weeding, planting, and general garden maintenance on Saturdays.',
@@ -221,8 +209,8 @@ export const mockPosts: Post[] = [
     distanceMock: '1.2 km away'
   },
    {
-    id: 'post2', // For Anita P.'s offer that gets a review
-    userId: 'user2', // Anita P.
+    id: 'post2',
+    userId: 'user2',
     type: 'offer',
     title: 'Ceiling Fan Installation',
     description: 'Offering help with ceiling fan installation and other small electrical tasks.',
@@ -235,8 +223,8 @@ export const mockPosts: Post[] = [
     distanceMock: 'N/A'
   },
   {
-    id: 'post5', // For Anita P.'s tool lending offer that gets reviews
-    userId: 'user2', // Anita P.
+    id: 'post5',
+    userId: 'user2',
     type: 'offer',
     title: 'Tool Lending - Power Saw',
     description: 'Lending out my hardly used power saw. Available for pickup on weekdays after 6 PM.',
@@ -245,12 +233,12 @@ export const mockPosts: Post[] = [
     createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
     user: mockUsers.find(u => u.id === 'user2'),
     status: 'open',
-    compensation: 'Free to borrow (₹500 deposit)', // Updated to use Rupee symbol
+    compensation: '₹500 deposit (Free to borrow)',
     distanceMock: '1.0 km away'
   },
   {
-    id: 'post7', // For post detail page example
-    userId: 'user3', // Vikram K.
+    id: 'post7',
+    userId: 'user3',
     type: 'request',
     title: 'Help Moving a Couch',
     description: 'Need an extra pair of hands to move a couch into my apartment on Saturday morning.',
@@ -264,3 +252,5 @@ export const mockPosts: Post[] = [
     distanceMock: 'Next Street'
   },
 ];
+
+    

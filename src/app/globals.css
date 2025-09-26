@@ -5,8 +5,8 @@
 
 @layer base {
   :root {
-    --background: 210 60% 98%; /* Brighter, cleaner light background */
-    --foreground: 220 25% 15%; /* Softer dark text */
+    --background: 210 60% 98%;
+    --foreground: 220 25% 15%;
     
     --card: 0 0% 100%;
     --card-foreground: 220 25% 15%;
@@ -14,24 +14,24 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 25% 15%;
     
-    --primary: 217 91% 60%; /* Vibrant, confident blue (like IBM Blue 60) */
+    --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 210 30% 93%; /* Lighter secondary for subtle contrast */
+    --secondary: 210 30% 93%;
     --secondary-foreground: 220 20% 25%;
     
-    --muted: 210 30% 88%; /* Slightly darker muted for better visibility */
-    --muted-foreground: 210 20% 45%; /* Softer muted text */
+    --muted: 210 30% 88%;
+    --muted-foreground: 210 20% 45%;
     
-    --accent: 30 90% 55%; /* Energetic, warm orange/yellow accent */
+    --accent: 30 90% 55%;
     --accent-foreground: 220 25% 15%;
     
-    --destructive: 0 72% 51%; /* Slightly less saturated red */
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     
-    --border: 210 20% 85%; /* Softer borders */
-    --input: 210 20% 90%; /* Slightly distinct input background */
-    --ring: 217 91% 60%; /* Match primary */
+    --border: 210 20% 85%;
+    --input: 210 20% 90%;
+    --ring: 217 91% 60%;
     
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
@@ -39,9 +39,8 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     
-    --radius: 0.8rem; /* Slightly increased for modern roundness */
+    --radius: 0.8rem;
 
-    /* Sidebar specific colors - can be left as default or adjusted if sidebar is heavily used */
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -53,7 +52,6 @@
   }
 
   .dark {
-    /* A conceptual dark theme - would need careful color selection */
     --background: 220 25% 10%;
     --foreground: 210 50% 95%;
     --card: 220 25% 15%;
@@ -122,3 +120,5 @@
     -webkit-line-clamp: 3;
   }
 }
+
+    

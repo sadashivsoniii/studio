@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarIcon, Loader2, FileText, Users } from "lucide-react"; // Added FileText, Users
+import { CalendarIcon, Loader2, FileText, Users } from "lucide-react";
 import { useState, type HTMLAttributes, useEffect } from "react";
 import { categories, type Category } from "@/types";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -25,10 +25,10 @@ const postFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be at most 100 characters."),
   description: z.string().min(10, "Description must be at least 10 characters.").max(500, "Description must be at most 500 characters."),
   type: z.enum(["request", "offer"], { required_error: "You must select a post type." }),
-  category: z.custom<Category>((val) => categories.map(c=>c.name).includes(val as Category), { // Updated to check against category names
+  category: z.custom<Category>((val) => categories.map(c=>c.name).includes(val as Category), {
     message: "Invalid category selected.",
   }).optional(),
-  postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters.").optional(), // Made postalCode optional to match image implicitly
+  postalCode: z.string().min(3, "Postal code must be at least 3 characters.").max(10, "Postal code must be at most 10 characters.").optional(),
   compensation: z.string().optional(),
   scheduledTime: z.date().optional(),
 });
@@ -62,7 +62,7 @@ function DatePicker({ date, setDate, className }: DatePickerProps) {
           selected={date}
           onSelect={setDate}
           initialFocus
-          disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))} // Disable past dates
+          disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
         />
       </PopoverContent>
     </Popover>
@@ -85,8 +85,8 @@ export function PostForm() {
       title: initialTitle,
       description: "",
       type: initialType && ["request", "offer"].includes(initialType) ? initialType : undefined,
-      category: initialCategory && categories.map(c=>c.name).includes(initialCategory) ? initialCategory : undefined, // Updated
-      postalCode: "", // Default to empty, user will fill if needed
+      category: initialCategory && categories.map(c=>c.name).includes(initialCategory) ? initialCategory : undefined,
+      postalCode: "",
       compensation: "",
     },
   });
@@ -94,7 +94,6 @@ export function PostForm() {
   const selectedType = form.watch("type");
 
   useEffect(() => {
-    // Reset form when query params change, useful if navigating from AI suggestions
     form.reset({
       title: searchParams.get("title") || "",
       description: "",
@@ -112,40 +111,15 @@ export function PostForm() {
     const submissionData: CreatePostInput = {
       ...data,
       category: data.category || undefined,
-      postalCode: data.postalCode || "N/A", // Provide a default if postal code becomes truly optional from user perspective
+      postalCode: data.postalCode || "N/A",
       compensation: data.compensation || undefined,
       scheduledTime: data.scheduledTime ? data.scheduledTime.toISOString() : undefined,
     };
     
     try {
-      // The server action will now handle the redirect on success.
-      // If it returns (e.g., on error before redirect), we handle that here.
-      const result = await createPostAction(submissionData);
-      
-      // This part of the code might only be reached if createPostAction
-      // is modified to *not* redirect on success and returns a result.
-      // For now, with the redirect in the action, this toast might not show
-      // on successful submission, as the page will navigate away.
-      if (result && result.success) { // Check if result is defined
-        toast({
-          title: "Post Created!",
-          description: result.message,
-        });
-      } else if (result) { // Check if result is defined
-        toast({
-          title: "Error Creating Post",
-          description: result.message,
-          variant: "destructive",
-        });
-      }
+      await createPostAction(submissionData);
     } catch (error: any) {
-      // Server actions that redirect throw a specific error that Next.js handles.
-      // We only want to show a generic error toast if it's not that specific error.
-      // More sophisticated error handling might be needed here depending on how
-      // Next.js evolves its handling of errors from redirected server actions.
       if (error.digest?.startsWith('NEXT_REDIRECT')) {
-        // This is a redirect error, Next.js will handle it.
-        // We might not even reach here if the redirect is successful.
       } else {
         console.error("Failed to submit post:", error);
         toast({
@@ -153,22 +127,19 @@ export function PostForm() {
           description: "An unexpected error occurred. Please try again.",
           variant: "destructive",
         });
+        setIsLoading(false);
       }
-    } finally {
-      setIsLoading(false);
     }
   }
 
   const handleCancel = () => {
     form.reset();
-    // router.back(); // Alternative: navigate back
   };
 
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-xl">
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Create a New Post</CardTitle>
-        {/* <CardDescription>Share a request for help or offer your skills to the community.</CardDescription> */}
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -178,7 +149,6 @@ export function PostForm() {
               name="type"
               render={({ field }) => (
                 <FormItem className="space-y-3">
-                  {/* <FormLabel>I want to...</FormLabel> */}
                   <FormControl>
                     <div className="grid grid-cols-2 gap-2 sm:gap-4">
                        <Button
@@ -218,9 +188,8 @@ export function PostForm() {
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="E.g., Math Tutor Needed" {...field} />
+                    <Input placeholder="E.g., Math Tutor Needed for Grade 8" {...field} />
                   </FormControl>
-                  {/* <FormDescription>A short, clear title for your post.</FormDescription> */}
                   <FormMessage />
                 </FormItem>
               )}
@@ -254,7 +223,7 @@ export function PostForm() {
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Describe what you need help with..." className="min-h-[120px]" {...field} />
+                    <Textarea placeholder="Describe what you need or what you can offer..." className="min-h-[120px]" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -278,27 +247,12 @@ export function PostForm() {
               name="scheduledTime"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>When do you need this? (optional)</FormLabel>
+                  <FormLabel>Preferred Date (optional)</FormLabel>
                   <DatePicker date={field.value} setDate={field.onChange} />
                   <FormMessage />
                 </FormItem>
               )}
             />
-            {/* Removed Postal Code from direct view based on image simplicity, will be collected elsewhere or made less prominent */}
-            {/* <FormField
-              control={form.control}
-              name="postalCode"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Postal Code</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 90210" {...field} />
-                  </FormControl>
-                  <FormDescription>This helps match you with local neighbors.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            /> */}
           </CardContent>
           <CardFooter className="flex justify-end gap-2 pt-8">
             <Button type="button" variant="outline" onClick={handleCancel} disabled={isLoading}>
@@ -306,7 +260,7 @@ export function PostForm() {
             </Button>
             <Button type="submit" disabled={isLoading || !selectedType}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? "Posting..." : "Post"}
+              {isLoading ? "Posting..." : "Create Post"}
             </Button>
           </CardFooter>
         </form>
@@ -315,3 +269,4 @@ export function PostForm() {
   );
 }
 
+    
