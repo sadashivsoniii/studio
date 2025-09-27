@@ -5,6 +5,9 @@ import {
   signInWithPopup, 
   GoogleAuthProvider,
   signOut,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
   type User as FirebaseUser
 } from 'firebase/auth';
 import { firebaseApp } from './config';
@@ -24,6 +27,8 @@ export async function signInWithGoogle() {
   }
 }
 
+export { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile };
+
 export async function signOutUser() {
   try {
     await signOut(auth);
@@ -38,4 +43,3 @@ export function onAuthChange(callback: (user: FirebaseUser | null) => void) {
 }
 
 export type { FirebaseUser };
-

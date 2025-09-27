@@ -11,12 +11,17 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
+import { createUserWithEmailAndPassword, updateProfile, auth } from "@/lib/firebase/auth";
 
 export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [surname, setSurname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   useEffect(() => {
     if (user) {
@@ -24,17 +29,46 @@ export default function SignupPage() {
     }
   }, [user, router]);
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Placeholder for signup logic
-    setTimeout(() => {
-      toast({
-        title: "Demonstration Feature",
-        description: "Account creation requires a backend. This is a UI demonstration.",
-      });
-      setIsLoading(false);
-    }, 1500);
+
+    if (!firstName || !surname || !email || !password) {
+        toast({
+            title: "Missing fields",
+            description: "Please fill out all fields.",
+            variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+    }
+
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        
+        // Update the user's profile with their name
+        await updateProfile(userCredential.user, {
+            displayName: `${firstName} ${surname}`,
+        });
+
+        toast({
+            title: "Account Created!",
+            description: "Welcome to Neighborly! You are now being logged in.",
+        });
+
+        // The onAuthChange listener in AuthContext will handle the redirect
+        router.push('/');
+
+    } catch (error: any) {
+        console.error("Signup failed:", error);
+        toast({
+            title: "Sign-up Failed",
+            description: error.message || "Could not create your account. Please try again.",
+            variant: "destructive",
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -57,17 +91,14 @@ export default function SignupPage() {
         <CardContent>
             <form onSubmit={handleSignup} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-                <Input placeholder="First name" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400"/>
-                <Input placeholder="Surname" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400"/>
+                <Input placeholder="First name" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} />
+                <Input placeholder="Surname" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400" value={surname} onChange={(e) => setSurname(e.target.value)} disabled={isLoading}/>
             </div>
-            <Input placeholder="Mobile number or email address" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400"/>
-            <Input type="password" placeholder="New password" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400"/>
+            <Input placeholder="Email address" type="email" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isLoading}/>
+            <Input type="password" placeholder="New password" className="bg-gray-700 border-gray-600 text-white h-10 placeholder:text-gray-400" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading}/>
             
             <p className="text-xs text-gray-400 pt-2">
-                People who use our service may have uploaded your contact information to Neighborly. <Link href="#" className="text-blue-500 hover:underline">Learn more.</Link>
-            </p>
-             <p className="text-xs text-gray-400">
-                By clicking Sign Up, you agree to our <Link href="#" className="text-blue-500 hover:underline">Terms</Link>, <Link href="#" className="text-blue-500 hover:underline">Privacy Policy</Link> and <Link href="#" className="text-blue-500 hover:underline">Cookies Policy</Link>. You may receive SMS notifications from us and can opt out at any time.
+                By clicking Sign Up, you agree to our <Link href="#" className="text-blue-500 hover:underline">Terms</Link>, <Link href="#" className="text-blue-500 hover:underline">Privacy Policy</Link> and <Link href="#" className="text-blue-500 hover:underline">Cookies Policy</Link>.
             </p>
 
             <div className="text-center pt-2">

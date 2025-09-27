@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { signInWithEmailAndPassword, auth } from "@/lib/firebase/auth";
 
 export default function LoginPage() {
   const { toast } = useToast();
@@ -26,25 +27,37 @@ export default function LoginPage() {
     }
   }, [user, router]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // This is a placeholder for real authentication
-    setTimeout(() => {
-      if (email && password) {
-         toast({
-          title: "Demonstration Feature",
-          description: "Email/password login requires a backend. Please use the Google Sign-In option for now if available, or this can be implemented.",
-        });
-      } else {
-         toast({
-          title: "Missing Information",
-          description: "Please enter both email and password.",
-          variant: "destructive"
-        });
-      }
+    
+    if (!email || !password) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter both email and password.",
+        variant: "destructive"
+      });
       setIsLoading(false);
-    }, 1000);
+      return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Login Successful",
+        description: "Welcome back!",
+      });
+      router.push('/');
+    } catch (error: any) {
+      console.error("Login failed:", error);
+      toast({
+        title: "Login Failed",
+        description: error.message || "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -54,7 +67,7 @@ export default function LoginPage() {
           <div className="space-y-4">
             <Input 
               type="email"
-              placeholder="Email address or phone number"
+              placeholder="Email address"
               className="bg-gray-700 border-gray-600 text-white h-12 text-base placeholder:text-gray-400"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
