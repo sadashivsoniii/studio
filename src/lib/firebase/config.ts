@@ -22,3 +22,4 @@ if (!getApps().length) {
 
 export const firebaseApp = app;
 export const db = getFirestore(app);
+
