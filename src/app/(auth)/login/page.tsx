@@ -13,6 +13,7 @@ import { signInWithGoogle, signInWithEmail } from '@/lib/firebase/auth';
 import { useState } from "react";
 import Image from "next/image";
 import { NeighborlyLogo } from "@/components/icons/logo";
+import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const { toast } = useToast();
@@ -65,7 +66,7 @@ export default function LoginPage() {
   if (loading) {
       return (
         <div className="flex items-center justify-center h-screen w-screen col-span-2">
-            Loading...
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       );
   }
@@ -76,95 +77,80 @@ export default function LoginPage() {
   }
 
   return (
-    <>
-      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md space-y-8">
-           <div className="flex flex-col items-center justify-center text-center">
-            <Link href="/" className="flex items-center space-x-2 mb-6">
-                <NeighborlyLogo className="h-8 w-8 text-primary" />
-                <span className="font-bold font-headline text-3xl text-primary">
-                    Neighborly
-                </span>
-            </Link>
-            <CardTitle className="text-3xl font-bold font-headline">Welcome Back</CardTitle>
-            <CardDescription className="mt-2">Enter your credentials to access your account</CardDescription>
-          </div>
-          <form onSubmit={handleEmailSignIn} className="space-y-6">
-            <div className="space-y-4 rounded-md shadow-sm">
-                <div className="grid gap-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="m@example.com" 
-                    required 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    disabled={isSubmitting}
-                    className="h-12"
-                    />
-                </div>
-                <div className="grid gap-2">
-                    <div className="flex items-center">
-                    <Label htmlFor="password">Password</Label>
-                    <Link href="#" className="ml-auto inline-block text-sm text-primary hover:underline">
-                        Forgot your password?
-                    </Link>
-                    </div>
-                    <Input 
-                    id="password" 
-                    type="password" 
-                    required 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    disabled={isSubmitting}
-                    className="h-12"
-                    />
-                </div>
-            </div>
-
-            <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
-              {isSubmitting ? 'Logging in...' : 'Login'}
-            </Button>
-            
-            <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                    Or continue with
+    <div className="flex items-center justify-center min-h-screen bg-secondary/50 px-4 py-12">
+        <Card className="w-full max-w-md shadow-xl border-border/60">
+            <CardHeader className="text-center">
+                <Link href="/" className="flex flex-col items-center space-y-2 mb-4">
+                    <NeighborlyLogo className="h-10 w-10 text-primary" />
+                    <span className="font-bold font-headline text-3xl text-primary">
+                        Neighborly
                     </span>
-                </div>
-            </div>
+                </Link>
+                <CardTitle className="text-2xl font-bold font-headline">Welcome Back</CardTitle>
+                <CardDescription>Sign in to continue to your community.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={handleEmailSignIn} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input 
+                            id="email" 
+                            type="email" 
+                            placeholder="name@example.com" 
+                            required 
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            disabled={isSubmitting}
+                        />
+                    </div>
+                    <div className="grid gap-2">
+                        <div className="flex items-center">
+                            <Label htmlFor="password">Password</Label>
+                            <Link href="#" className="ml-auto inline-block text-sm text-primary hover:underline">
+                                Forgot password?
+                            </Link>
+                        </div>
+                        <Input 
+                            id="password" 
+                            type="password" 
+                            required 
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            disabled={isSubmitting}
+                        />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={isSubmitting}>
+                        {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        Sign In
+                    </Button>
+                </form>
 
-            <Button variant="outline" className="w-full h-11" onClick={handleGoogleSignIn} disabled={isSubmitting}>
-                Sign in with Google
-            </Button>
-          </form>
-          <p className="mt-10 text-center text-sm text-muted-foreground">
-            {"Don't have an account? "}
-            <Link href="/signup" className="font-semibold text-primary hover:underline">
-                Sign up
-            </Link>
-          </p>
-        </div>
-      </div>
-      <div className="hidden lg:block relative">
-        <Image
-          src="https://picsum.photos/seed/neighbors/1920/1080"
-          alt="A vibrant community gathering"
-          width={1920}
-          height={1080}
-          className="h-full w-full object-cover"
-          data-ai-hint="community event"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-         <div className="absolute bottom-10 left-10 text-white">
-            <h2 className="text-4xl font-bold font-headline leading-tight">Connect. Share. Thrive.</h2>
-            <p className="text-lg mt-2 max-w-md">Join a network of neighbors helping each other build a stronger community.</p>
-        </div>
-      </div>
-    </>
+                <div className="relative my-6">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-card px-2 text-muted-foreground">
+                            Or continue with
+                        </span>
+                    </div>
+                </div>
+
+                 <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isSubmitting}>
+                    <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 173.4 58.2l-67.2 67.2c-23.2-22.1-55.2-35.7-90.2-35.7-71.7 0-130.4 58.7-130.4 130.4s58.7 130.4 130.4 130.4c84.3 0 115.7-64.2 120.2-95.7H248v-85.3h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+                    Sign in with Google
+                </Button>
+
+            </CardContent>
+            <CardFooter className="flex justify-center text-sm">
+                <p className="text-muted-foreground">
+                    Don&apos;t have an account?&nbsp;
+                    <Link href="/signup" className="font-semibold text-primary hover:underline">
+                        Sign up
+                    </Link>
+                </p>
+            </CardFooter>
+        </Card>
+    </div>
   );
 }
