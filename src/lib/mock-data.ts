@@ -249,5 +249,3 @@ export const mockPosts: Post[] = rawPostsData.map(post => ({
   ...post,
   user: userMap.get(post.userId),
 }));
-
-    
