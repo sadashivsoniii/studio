@@ -24,9 +24,9 @@ export function UserNav() {
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  
-  // For demo: make user 'user1' an admin visually if their name is Rahul
-  const isAdmin = user?.name?.includes('Rahul');
+
+  // A simple way to check if the user is an admin for the demo
+  const isAdmin = user?.email === 'rahul@example.com'; // Replace with your admin logic
 
   const handleLogout = async () => {
     await signOutUser();
@@ -37,11 +37,11 @@ export function UserNav() {
     router.push('/');
   };
 
-  const handleActionClick = (e: React.MouseEvent, feature: string) => {
+  const handleSettingsClick = (e: React.MouseEvent) => {
     e.preventDefault();
     toast({
-      title: 'Demonstration Feature',
-      description: `${feature} requires a backend to be fully implemented.`,
+      title: 'Feature in Progress',
+      description: 'The settings page is currently under development.',
     });
   };
 
@@ -88,11 +88,11 @@ export function UserNav() {
               </DropdownMenuItem>
             </Link>
           )}
-          <DropdownMenuItem onClick={(e) => handleActionClick(e, 'Dashboard')}>
-              <LayoutDashboard className="mr-2 h-4 w-4" />
-              <span>Dashboard</span>
+          <DropdownMenuItem disabled>
+            <LayoutDashboard className="mr-2 h-4 w-4" />
+            <span>Dashboard</span>
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={(e) => handleActionClick(e, 'Settings')}>
+          <DropdownMenuItem onClick={handleSettingsClick}>
             <Settings className="mr-2 h-4 w-4" />
             <span>Settings</span>
           </DropdownMenuItem>

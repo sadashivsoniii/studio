@@ -3,8 +3,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { onAuthChange, type FirebaseUser } from '@/lib/firebase/auth';
-import { mockUsers, type User } from '@/lib/mock-data'; // Using mock for profile data for now
 import { Loader2 } from 'lucide-react';
+import type { User } from '@/types';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 
@@ -28,12 +28,12 @@ async function getUserProfile(userId: string): Promise<User | null> {
 async function createUserProfile(firebaseUser: FirebaseUser): Promise<User> {
     const newUser: User = {
         id: firebaseUser.uid,
-        name: firebaseUser.displayName || "Neighbor",
+        name: firebaseUser.displayName || "New Neighbor",
         email: firebaseUser.email || "",
         avatarUrl: firebaseUser.photoURL || undefined,
-        postalCode: '90210', // Default postal code
-        bio: 'Welcome to Neighborly!',
-        verified: false,
+        postalCode: '90210', // Default postal code, should prompt user to update
+        bio: 'Welcome to Neighborly! Tell your community a bit about yourself.',
+        verified: false, // Default to not verified
         reviewCount: 0,
         averageRating: 0,
         completionRate: 0,
@@ -54,19 +54,24 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
       setFirebaseUser(fbUser);
       if (fbUser) {
         setLoading(true);
+        // Try to fetch an existing profile
         let userProfile = await getUserProfile(fbUser.uid);
+        
+        // If no profile exists, create one
         if (!userProfile) {
-          // If profile doesn't exist, it's a new user. Create their profile.
           userProfile = await createUserProfile(fbUser);
         }
+        
         setUser(userProfile);
         setLoading(false);
       } else {
+        // User is signed out
         setUser(null);
         setLoading(false);
       }
     });
 
+    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 

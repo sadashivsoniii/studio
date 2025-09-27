@@ -16,30 +16,26 @@ const navItems: NavItem[] = [
   { title: 'Home', href: '/', icon: Home },
   { title: 'Requests', href: '/requests', icon: ListChecks },
   { title: 'Offers', href: '/offers', icon: ListChecks },
+  { title: 'Post New', href: '/post/new', icon: PlusCircle },
+  { title: 'Chat', href: '/chat', icon: MessageSquare },
+  { title: 'Notifications', href: '/notifications', icon: Bell },
 ];
-
-const protectedNavItems: NavItem[] = [
-    { title: 'Post New', href: '/post/new', icon: PlusCircle },
-    { title: 'Chat', href: '/chat', icon: MessageSquare },
-    { title: 'Notifications', href: '/notifications', icon: Bell },
-]
-
 
 export function Header() {
   const pathname = usePathname();
   const { user } = useAuth();
-  // For demo: make user 'user1' an admin visually if their name is Rahul
-  const isAdmin = user?.name?.includes('Rahul'); 
+  
+  // A simple way to check if the user is an admin for the demo
+  const isAdmin = user?.email === 'rahul@example.com'; // Replace with your admin logic
 
-  const allNavItems = user ? [...navItems, ...protectedNavItems] : navItems;
-
+  const allNavItems = user ? navItems : navItems.filter(item => !['Post New', 'Chat', 'Notifications'].includes(item.title));
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 max-w-screen-2xl items-center">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm">
+      <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <NeighborlyLogo className="h-6 w-6 text-primary" />
-          <span className="font-bold font-headline sm:inline-block text-primary">
+          <span className="hidden font-bold font-headline sm:inline-block text-primary">
             Neighborly
           </span>
         </Link>
@@ -57,7 +53,7 @@ export function Header() {
               {item.title}
             </Link>
           ))}
-          {isAdmin && user && (
+           {isAdmin && user && (
              <Link
               href="/admin"
               className={cn(
@@ -92,8 +88,8 @@ export function Header() {
                     key={`mobile-${item.href}`}
                     href={item.href}
                     className={cn(
-                      "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent hover:text-accent-foreground text-base",
-                      pathname === item.href ? "bg-accent text-accent-foreground" : "text-foreground/80",
+                      "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
+                      pathname === item.href ? "bg-accent" : "text-foreground/80",
                     )}
                   >
                     {item.icon && <item.icon className="h-5 w-5" />}
@@ -105,20 +101,20 @@ export function Header() {
                   <Link
                       href={`/profile/${user.id}`} 
                       className={cn(
-                        "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent hover:text-accent-foreground text-base",
-                        pathname?.startsWith("/profile") ? "bg-accent text-accent-foreground" : "text-foreground/80"
+                        "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
+                        pathname?.startsWith("/profile") ? "bg-accent" : "text-foreground/80"
                       )}
                     >
                       <UserCircle className="h-5 w-5" />
                       <span>Profile</span>
                   </Link>
                 )}
-                {user && isAdmin && (
+                 {user && isAdmin && (
                    <Link
                       href="/admin"
                       className={cn(
-                        "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent hover:text-accent-foreground text-base",
-                        pathname === "/admin" ? "bg-accent text-accent-foreground" : "text-foreground/80"
+                        "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
+                        pathname === "/admin" ? "bg-accent" : "text-foreground/80"
                       )}
                     >
                       <ShieldCheck className="h-5 w-5" />
@@ -126,11 +122,11 @@ export function Header() {
                   </Link>
                 )}
               </nav>
-              {!user && (
+               {!user && (
                 <div className="mt-auto mb-4">
-                   <Link href="/login" passHref className="block">
-                    <Button className="w-full text-base py-3" size="lg">
-                      <LogIn className="mr-2 h-5 w-5" /> Login / Sign Up
+                   <Link href="/login" passHref>
+                    <Button className="w-full">
+                      <LogIn className="mr-2 h-4 w-4" /> Login / Sign Up
                     </Button>
                   </Link>
                 </div>

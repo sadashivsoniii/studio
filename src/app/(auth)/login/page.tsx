@@ -10,100 +10,83 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { signInWithEmailAndPassword, auth } from "@/lib/firebase/auth";
+import { signInWithGoogle } from "@/lib/firebase/auth";
 
 export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   useEffect(() => {
+    // If user is already logged in, redirect them to the homepage.
     if (user) {
       router.push('/');
     }
   }, [user, router]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    if (!email || !password) {
-      toast({
-        title: "Missing Information",
-        description: "Please enter both email and password.",
-        variant: "destructive"
-      });
-      setIsLoading(false);
-      return;
-    }
-
+  const handleGoogleSignIn = async () => {
+    setIsGoogleLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast({
-        title: "Login Successful",
-        description: "Welcome back!",
-      });
-      router.push('/');
-    } catch (error: any) {
-      console.error("Login failed:", error);
+      const user = await signInWithGoogle();
+      if (user) {
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, ${user.displayName}!`,
+        });
+        // The onAuthChange listener in AuthContext will handle the redirect
+      } else {
+        throw new Error("Google sign in failed.");
+      }
+    } catch (error) {
+      console.error("Google Sign-In failed:", error);
       toast({
         title: "Login Failed",
-        description: error.message || "An unexpected error occurred.",
+        description: "Could not sign in with Google. Please try again.",
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
+      setIsGoogleLoading(false);
     }
   };
 
+
   return (
-    <Card className="w-full max-w-md shadow-2xl bg-gray-800 text-white border-gray-700 rounded-lg">
-      <CardContent className="p-6 sm:p-8 space-y-4">
-        <form onSubmit={handleLogin}>
-          <div className="space-y-4">
-            <Input 
-              type="email"
-              placeholder="Email address"
-              className="bg-gray-700 border-gray-600 text-white h-12 text-base placeholder:text-gray-400"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isLoading}
-            />
-            <Input 
-              type="password"
-              placeholder="Password"
-              className="bg-gray-700 border-gray-600 text-white h-12 text-base placeholder:text-gray-400"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-            />
-            <Button 
-              type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-lg font-bold"
-              disabled={isLoading}
-            >
-              {isLoading ? <Loader2 className="h-5 w-5 animate-spin"/> : 'Log in'}
+    <Card className="w-full max-w-sm">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
+        <CardDescription>Log in to continue to Neighborly</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Placeholder for Email/Password form */}
+        <div className="space-y-2">
+            <p className="text-center text-sm text-muted-foreground">Sign in with your social account</p>
+            <Button onClick={handleGoogleSignIn} className="w-full" disabled={isGoogleLoading}>
+                {isGoogleLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                Sign in with Google
             </Button>
+        </div>
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
           </div>
-        </form>
-        <div className="text-center">
-            <Link href="#" className="text-sm text-blue-500 hover:underline">
-                Forgotten password?
-            </Link>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              Or
+            </span>
+          </div>
         </div>
-        <Separator className="bg-gray-600"/>
-        <div className="text-center">
-             <Button asChild variant="default" className="bg-green-600 hover:bg-green-700 font-bold px-6 py-3 h-auto">
-                <Link href="/signup">
-                    Create new account
-                </Link>
-             </Button>
-        </div>
+        <p className="px-8 text-center text-sm text-muted-foreground">
+            This is a placeholder for a traditional email/password login form.
+        </p>
       </CardContent>
+      <CardFooter className="flex flex-col space-y-2">
+        <p className="text-sm text-muted-foreground">
+          {"Don't have an account?"}
+        </p>
+        <Button variant="outline" className="w-full" asChild>
+          <Link href="/signup">Sign up</Link>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }

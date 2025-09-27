@@ -4,8 +4,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import type { Review } from "@/types";
 import { formatDistanceToNow } from 'date-fns';
 import { StarRatingDisplay } from "./star-rating-display";
-import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, CheckCircle, MessageCircle } from "lucide-react"; // Added icons
+import { getInitials } from "@/lib/utils";
 
 interface ReviewCardProps {
   review: Review;
@@ -13,27 +12,14 @@ interface ReviewCardProps {
 
 export function ReviewCard({ review }: ReviewCardProps) {
   const { reviewer } = review;
-
-  const getSentimentBadge = () => {
-    if (!review.sentiment) return null;
-    switch (review.sentiment) {
-      case 'positive':
-        return <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white text-xs"><CheckCircle className="h-3 w-3 mr-1" /> Positive</Badge>;
-      case 'negative':
-        return <Badge variant="destructive" className="text-xs"><AlertTriangle className="h-3 w-3 mr-1" /> Negative</Badge>;
-      case 'neutral':
-        return <Badge variant="secondary" className="text-xs"><MessageCircle className="h-3 w-3 mr-1" /> Neutral</Badge>;
-      default:
-        return null;
-    }
-  };
+  const reviewerInitials = getInitials(reviewer?.name);
 
   return (
-    <Card className="shadow-sm">
-      <CardHeader className="pb-3">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <UserAvatar user={reviewer} className="h-8 w-8" />
+            <UserAvatar user={reviewer} initials={reviewerInitials} />
             <div>
               <p className="text-sm font-semibold">{reviewer?.name || 'Anonymous Reviewer'}</p>
               <p className="text-xs text-muted-foreground">
@@ -41,10 +27,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
               </p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
-            {review.sentiment && <div className="mt-1 sm:mt-0">{getSentimentBadge()}</div>}
-            <StarRatingDisplay rating={review.rating} size="sm" />
-          </div>
+          <StarRatingDisplay rating={review.rating} />
         </div>
       </CardHeader>
       <CardContent>

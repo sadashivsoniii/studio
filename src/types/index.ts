@@ -1,8 +1,6 @@
 
-import type { Sentiment } from "@/ai/flows/analyze-sentiment-flow"; // Import Sentiment type
 import type React from 'react';
-import { Briefcase, GraduationCap, HandCoins, Wrench, SearchCode, Home, Sprout, Package, Car, MessageCircle, UserRound, ShieldQuestion, HandHeart, Settings, Building, Sparkles, Palette, Utensils, Baby } from 'lucide-react';
-
+import { Briefcase, GraduationCap, HandCoins, Wrench, SearchCode, Home, Sprout, Package, Car, MessageCircle, UserRound, ShieldQuestion } from 'lucide-react';
 
 export type User = {
   id: string;
@@ -22,36 +20,28 @@ export type PostType = 'request' | 'offer';
 
 export type CategoryInfo = {
   name: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  description?: string;
-  color?: string; // Added color property
+  icon: React.ComponentType<{ className?: string }>;
+  description: string;
 };
 
+// Main categories list
 export const categories: CategoryInfo[] = [
-  { name: "Gardening", icon: Sprout, description: "Lawn care, planting, garden design", color: '#34D399' },
-  { name: "Tutoring", icon: GraduationCap, description: "Academic help for all subjects and levels", color: '#A78BFA' },
-  { name: "Education", icon: GraduationCap, description: "Lessons, workshops, and skill sharing", color: '#A78BFA' },
-  { name: "Lending", icon: HandCoins, description: "Borrow tools, equipment, or other items", color: '#60A5FA' },
-  { name: "Repairs", icon: Wrench, description: "Fixes for home, auto, and electronics", color: '#F87171' },
-  { name: "Errands", icon: Package, description: "Grocery shopping, deliveries, and pickups", color: '#FBBF24' },
-  { name: "Pet Care", icon: Home, description: "Dog walking, pet sitting, grooming", color: '#FB923C' },
-  { name: "Tech Help", icon: SearchCode, description: "Computer support, software setup, device help", color: '#93C5FD' },
-  { name: "Moving", icon: Car, description: "Help with packing, loading, and transport", color: '#F472B6' },
-  { name: "Cleaning", icon: Sparkles, description: "Home and office cleaning services", color: '#38BDF8' },
-  { name: "Events", icon: Palette, description: "Help with planning, setup, or staffing events", color: '#EC4899' },
-  { name: "Childcare", icon: Baby, description: "Babysitting and nanny services", color: '#C084FC' },
-  { name: "Elderly Care", icon: UserRound, description: "Companion care, assistance for seniors", color: '#818CF8' },
-  { name: "Transportation", icon: Car, description: "Rides, carpooling, and item transport", color: '#F472B6' },
-  { name: "Advice", icon: MessageCircle, description: "Mentorship, guidance, consultations", color: '#A5B4FC' },
-  { name: "Handywork", icon: Settings, description: "General home improvement tasks", color: '#7DD3FC' },
-  { name: "Housing", icon: Building, description: "Temporary stays, room shares", color: '#6EE7B7' },
-  { name: "Food", icon: Utensils, description: "Meal prep, cooking, baking", color: '#FDBA74' },
-  { name: "Other", icon: ShieldQuestion, description: "Miscellaneous requests and offers", color: '#9CA3AF' }
+  { name: "Gardening", icon: Sprout, description: "Lawn care, planting, garden design" },
+  { name: "Tutoring", icon: GraduationCap, description: "Academic help for all subjects and levels" },
+  { name: "Lending", icon: HandCoins, description: "Borrow tools, equipment, or other items" },
+  { name: "Repairs", icon: Wrench, description: "Fixes for home, auto, and electronics" },
+  { name: "Errands", icon: Package, description: "Grocery shopping, deliveries, and pickups" },
+  { name: "Pet Care", icon: Home, description: "Dog walking, pet sitting, grooming" },
+  { name: "Tech Help", icon: SearchCode, description: "Computer support, software setup, device help" },
+  { name: "Moving", icon: Car, description: "Help with packing, loading, and transport" },
+  { name: "Advice", icon: MessageCircle, description: "Mentorship, guidance, consultations" },
+  { name: "Volunteering", icon: UserRound, description: "Community service and non-profit help" },
+  { name: "Other", icon: ShieldQuestion, description: "Miscellaneous requests and offers" }
 ] as const;
+
 
 // Type for category names only, derived from the above
 export type Category = typeof categories[number]['name'];
-
 
 export const categoryMap: Record<Category, CategoryInfo> = categories.reduce((acc, cat) => {
   acc[cat.name] = cat;
@@ -71,10 +61,8 @@ export type Post = {
   createdAt: string;
   user?: User;
   status?: 'open' | 'in-progress' | 'completed' | 'cancelled';
-  scheduledTime?: string;
-  availabilityMock?: string; // Added for info like "Twice a week"
+  scheduledTime?: string; // ISO string for scheduled events
   isModeratedDemo?: boolean; // For client-side admin demo
-  distanceMock?: string;
 };
 
 export type Review = {
@@ -82,12 +70,21 @@ export type Review = {
   postId: string;
   reviewerId: string;
   revieweeId: string;
-  rating: number;
+  rating: number; // e.g., 4.5
   comment: string;
-  createdAt: string;
-  reviewer?: User;
-  sentiment?: Sentiment; // Added sentiment field
+  createdAt: string; // ISO string
+  reviewer?: User; // The user object of the person who wrote the review
 };
+
+export type Sentiment = 'positive' | 'negative' | 'neutral';
+
+// Add the sentiment to the Review type
+declare module '@/types' {
+    interface Review {
+        sentiment?: Sentiment;
+    }
+}
+
 
 export type NavItem = {
   title: string;
