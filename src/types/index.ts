@@ -37,6 +37,7 @@ export const categories: CategoryInfo[] = [
   { name: "Moving", icon: Car, description: "Help with packing, loading, and transport" },
   { name: "Advice", icon: MessageCircle, description: "Mentorship, guidance, consultations" },
   { name: "Volunteering", icon: UserRound, description: "Community service and non-profit help" },
+  { name: "Education", icon: GraduationCap, description: "Teaching, coaching, and learning" },
   { name: "Other", icon: ShieldQuestion, description: "Miscellaneous requests and offers" }
 ] as const;
 
@@ -62,7 +63,7 @@ export type Post = {
   createdAt: string;
   user?: User;
   status?: 'open' | 'in-progress' | 'completed' | 'cancelled';
-  scheduledTime?: string; // ISO string for scheduled events
+  scheduledTime?: string; // Can be ISO string or descriptive string
   isModeratedDemo?: boolean; // For client-side admin demo
 };
 

@@ -29,6 +29,7 @@ export function getInitials(name?: string): string {
 const categoryColors: Record<Category, string> = {
   Gardening: '#4ade80', // green-400
   Tutoring: '#facc15', // yellow-400
+  Education: '#a78bfa', // violet-400
   Lending: '#60a5fa', // blue-400
   Repairs: '#f87171', // red-400
   Errands: '#fb923c', // orange-400

@@ -1,6 +1,6 @@
 
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
@@ -8,7 +8,6 @@ import type { Post } from "@/types";
 import { MapPin, CalendarDays, MessageSquare } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
 import { getInitials, getCategoryColor } from '@/lib/utils';
-import Image from 'next/image';
 import { StarRatingDisplay } from '@/components/star-rating-display';
 
 interface PostCardProps {
@@ -27,8 +26,8 @@ export function PostCard({ post }: PostCardProps) {
 
   return (
     <Card 
-        className="flex flex-col h-full group overflow-hidden border-l-4"
-        style={{ borderLeftColor: categoryColor }}
+        className="flex flex-col h-full group overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1 border-t-4"
+        style={{ borderTopColor: categoryColor }}
     >
         <CardHeader>
             <div className="flex items-start justify-between gap-2">
