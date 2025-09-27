@@ -5,7 +5,7 @@ import { PostCard } from "@/components/post-card";
 import { Button } from "@/components/ui/button";
 import { mockPosts } from "@/lib/mock-data";
 import { categories } from "@/types";
-import { PlusCircle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { HowItWorks } from "@/components/how-it-works";
 import { Hero } from "@/components/hero";
