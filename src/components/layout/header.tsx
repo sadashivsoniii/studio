@@ -31,7 +31,7 @@ export function Header() {
   const allNavItems = user ? [...navItems, ...protectedNavItems] : navItems;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm">
+    <header className="w-full border-b bg-background">
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <NeighborlyLogo className="h-6 w-6 text-primary" />
