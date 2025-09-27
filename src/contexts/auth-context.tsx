@@ -45,7 +45,7 @@ async function createUserProfile(firebaseUser: FirebaseUser): Promise<User> {
     };
     try {
       const userDocRef = doc(db, 'users', firebaseUser.uid);
-      await setDoc(userDocRef, newUser);
+      await setDoc(userDocRef, newUser, { merge: true }); // Use merge to be safe
     } catch (error) {
       console.error("Error creating user profile:", error);
     }
