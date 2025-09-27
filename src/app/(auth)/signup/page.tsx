@@ -26,14 +26,18 @@ export default function SignupPage() {
 
   const handleGoogleSignUp = async () => {
     setIsSubmitting(true);
-    const firebaseUser = await signInWithGoogle();
-    if (firebaseUser) {
-      toast({
-        title: "Account Created!",
-        description: `Welcome to Neighborly, ${firebaseUser.displayName}!`,
-      });
-      router.push('/');
-    } else {
+    try {
+      const firebaseUser = await signInWithGoogle();
+      if (firebaseUser) {
+        toast({
+          title: "Account Created!",
+          description: `Welcome to Neighborly, ${firebaseUser.displayName}!`,
+        });
+        router.push('/');
+      } else {
+        throw new Error("Google sign-up failed.");
+      }
+    } catch(error) {
        toast({
         title: "Sign-up Failed",
         description: "Could not sign up with Google. Please try again.",
@@ -45,15 +49,20 @@ export default function SignupPage() {
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if(!name || !email || !password) return;
     setIsSubmitting(true);
-    const firebaseUser = await createUserWithEmail(email, password, name);
-    if(firebaseUser) {
-        toast({
-          title: "Account Created!",
-          description: `Welcome to Neighborly, ${name}!`,
-        });
-        router.push('/');
-    } else {
+    try {
+      const firebaseUser = await createUserWithEmail(email, password, name);
+      if(firebaseUser) {
+          toast({
+            title: "Account Created!",
+            description: `Welcome to Neighborly, ${name}!`,
+          });
+          router.push('/');
+      } else {
+        throw new Error("Email might be in use.");
+      }
+    } catch (error) {
        toast({
         title: "Sign-up Failed",
         description: "Could not create an account. The email might already be in use.",
@@ -146,7 +155,9 @@ export default function SignupPage() {
                 </div>
 
                  <Button variant="outline" className="w-full" onClick={handleGoogleSignUp} disabled={isSubmitting}>
-                     <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 173.4 58.2l-67.2 67.2c-23.2-22.1-55.2-35.7-90.2-35.7-71.7 0-130.4 58.7-130.4 130.4s58.7 130.4 130.4 130.4c84.3 0 115.7-64.2 120.2-95.7H248v-85.3h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+                      {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (
+                        <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 173.4 58.2l-67.2 67.2c-23.2-22.1-55.2-35.7-90.2-35.7-71.7 0-130.4 58.7-130.4 130.4s58.7 130.4 130.4 130.4c84.3 0 115.7-64.2 120.2-95.7H248v-85.3h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+                      )}
                     Sign up with Google
                 </Button>
 
