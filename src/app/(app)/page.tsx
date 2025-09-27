@@ -12,7 +12,8 @@ import { Hero } from "@/components/hero";
 
 
 export default function HomePage() {
-  const recentPosts = mockPosts.slice(0, 6);
+  const recentRequests = mockPosts.filter(p => p.type === 'request').slice(0, 3);
+  const recentOffers = mockPosts.filter(p => p.type === 'offer').slice(0, 3);
   const featuredCategories = categories.slice(0, 6);
 
   return (
@@ -50,7 +51,7 @@ export default function HomePage() {
         <AiSuggestions />
       </section>
 
-      {/* Recent Activity Section */}
+      {/* Recent Requests Section */}
       <section>
         <div className="flex justify-between items-end mb-6">
              <div>
@@ -62,14 +63,37 @@ export default function HomePage() {
             </Button>
         </div>
         
-        {recentPosts.length > 0 ? (
+        {recentRequests.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recentPosts.map((post) => (
+            {recentRequests.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground">No recent posts yet. Be the first to post!</p>
+          <p className="text-muted-foreground">No recent requests yet. Be the first to post!</p>
+        )}
+      </section>
+
+       {/* Recent Offers Section */}
+      <section>
+        <div className="flex justify-between items-end mb-6">
+             <div>
+              <h2 className="text-3xl font-bold font-headline">Recent Offers</h2>
+              <p className="text-muted-foreground">Check out what your neighbors are offering.</p>
+            </div>
+            <Button variant="link" asChild className="text-primary">
+                <Link href="/offers">View All <ArrowRight className="ml-2 h-4 w-4"/></Link>
+            </Button>
+        </div>
+        
+        {recentOffers.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {recentOffers.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground">No recent offers yet.</p>
         )}
       </section>
     </div>
