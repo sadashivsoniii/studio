@@ -32,5 +32,10 @@ export async function signOutUser() {
   }
 }
 
-export { onAuthStateChanged };
+// Pass auth instance to onAuthStateChanged
+export function onAuthChange(callback: (user: FirebaseUser | null) => void) {
+  return onAuthStateChanged(auth, callback);
+}
+
 export type { FirebaseUser };
+

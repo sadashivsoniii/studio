@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { onAuthStateChanged, type FirebaseUser } from '@/lib/firebase/auth';
+import { onAuthChange, type FirebaseUser } from '@/lib/firebase/auth';
 import { mockUsers, type User } from '@/lib/mock-data'; // Using mock for profile data for now
 import { Loader2 } from 'lucide-react';
 
@@ -20,7 +20,7 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged((user) => {
+    const unsubscribe = onAuthChange((user) => {
       setFirebaseUser(user);
       if (user) {
         // In a real app, you would fetch user profile data from Firestore.
@@ -64,3 +64,4 @@ export function useAuth() {
   }
   return context;
 }
+
