@@ -45,13 +45,6 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
     });
   };
   
-  const handleCall = () => {
-      toast({
-          title: "Feature not available",
-          description: "Calling is not yet implemented in this demo."
-      })
-  }
-
   return (
     <div className="max-w-6xl mx-auto space-y-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:space-y-0">
       <div className="lg:col-span-2 space-y-6">
@@ -128,14 +121,16 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
           </CardContent>
           <CardFooter className="flex-col gap-2">
               <div className="w-full flex gap-2">
-                  <Button className="w-full" onClick={handleCall}>
-                      <Phone className="mr-2 h-4 w-4" /> Call
-                  </Button>
-                  <Button className="w-full" asChild variant="outline">
+                <Button className="w-full" disabled={!user?.phone} asChild>
+                    <a href={`tel:${user?.phone}`}>
+                        <Phone className="mr-2 h-4 w-4" /> Call
+                    </a>
+                </Button>
+                <Button className="w-full" asChild variant="outline">
                     <Link href="/chat">
-                      <MessageSquare className="mr-2 h-4 w-4" /> Chat
+                    <MessageSquare className="mr-2 h-4 w-4" /> Chat
                     </Link>
-                  </Button>
+                </Button>
               </div>
                <Button variant="outline" className="w-full" onClick={handleShare}>
                 <Share2 className="mr-2 h-4 w-4" /> Share

@@ -12,6 +12,7 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
       bio: 'Loves gardening and helping neighbors. Available on weekends.',
       completionRate: 0.98,
       verified: true,
+      phone: '123-456-7890',
     },
     {
       id: 'user2',
@@ -22,6 +23,7 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
       bio: 'Handy with tools and minor home repairs. Quick and reliable.',
       completionRate: 0.92,
       verified: true,
+      phone: '123-456-7891',
     },
     {
       id: 'user3',
@@ -32,6 +34,7 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
       bio: 'Student offering math tutoring for K-8.',
       completionRate: 0.85,
       verified: false,
+      phone: '123-456-7892',
     },
     {
         id: 'user4',
@@ -42,6 +45,7 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
         bio: 'Animal lover and experienced pet sitter. Very responsible.',
         completionRate: 1.0,
         verified: true,
+        phone: '123-456-7893',
     },
      {
         id: 'user5',
@@ -59,7 +63,8 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
       postalCode: '90210',
       bio: 'Experienced tutor specializing in Mathematics.',
       verified: true,
-      completionRate: 0.95
+      completionRate: 0.95,
+      phone: '123-456-7894',
     },
      {
       id: 'anita',
@@ -69,7 +74,8 @@ const rawBaseUsersData: Omit<User, 'averageRating' | 'reviewCount'>[] = [
       postalCode: '90210',
       bio: 'Happy to lend a hand (or a tool!) to my neighbors.',
       verified: true,
-      completionRate: 0.99
+      completionRate: 0.99,
+      phone: '123-456-7895',
     }
 ];
 
