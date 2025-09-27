@@ -1,7 +1,6 @@
 
 "use client"; 
 
-import { use } from 'react';
 import Image from 'next/image';
 import { UserAvatar } from "@/components/user-avatar";
 import { PostCard } from "@/components/post-card";
@@ -18,12 +17,32 @@ import { Progress } from "@/components/ui/progress";
 import type { Post } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { getInitials } from '@/lib/utils';
+import { useAuth } from '@/contexts/auth-context';
+import { useEffect, useState } from 'react';
+import type { User } from '@/types';
 
-
-export default function UserProfilePage({ params: paramsProp }: { params: { id: string } }) {
-  const params = use(paramsProp);
-  const user = mockUsers.find(u => u.id === params.id);
+export default function UserProfilePage({ params }: { params: { id: string } }) {
   const { toast } = useToast();
+  const { user: currentUser } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
+  const [userPosts, setUserPosts] = useState<Post[]>([]);
+  const [userReviewsReceived, setUserReviewsReceived] = useState<typeof mockReviews>([]);
+
+  useEffect(() => {
+    // In a real app, you would fetch this user's data from your database using the ID from the URL.
+    // For this demo, we find the user from mock data.
+    const foundUser = mockUsers.find(u => u.id === params.id);
+    if(foundUser) {
+      setUser(foundUser);
+      setUserPosts(mockPosts.filter(post => post.userId === foundUser.id));
+      setUserReviewsReceived(mockReviews.filter(review => review.revieweeId === foundUser.id));
+    } else {
+        // If user not in mock data (e.g. new Firebase user), create a temporary profile object
+        if (currentUser && currentUser.id === params.id) {
+            setUser(currentUser);
+        }
+    }
+  }, [params.id, currentUser]);
 
 
   if (!user) {
@@ -33,9 +52,6 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
       </div>
     );
   }
-
-  const userPosts = mockPosts.filter(post => post.userId === user.id);
-  const userReviewsReceived = mockReviews.filter(review => review.revieweeId === user.id);
 
   const handleDownloadHistory = () => {
     const userPostsHistory = mockPosts.filter(p => p.userId === user?.id);
@@ -59,7 +75,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
     })
   };
 
-  const isCurrentUserProfile = user.id === mockUsers[0]?.id; // Mock: Check if this is the "logged-in" user's profile
+  const isCurrentUserProfile = currentUser?.id === user.id;
   const userInitials = getInitials(user?.name);
 
   return (
@@ -120,7 +136,7 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
               {isCurrentUserProfile ? (
-                 <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" onClick={() => handlePlaceholderClick("Editing the profile")}>
+                 <Button variant="outline" className="w-full md:w-auto shrink-0 shadow-sm" onClick={() => handlePlaceholderClick("Editing the profile requires a backend to save changes.")}>
                    <Edit3 className="mr-2 h-4 w-4" /> Edit Profile
                  </Button>
               ) : (
@@ -130,10 +146,12 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
                   </Link>
                 </Button>
               )}
-              <Button variant="outline" onClick={handleDownloadHistory} className="w-full md:w-auto shrink-0 shadow-sm">
-                <Download className="mr-2 h-4 w-4" />
-                Download History
-              </Button>
+              {isCurrentUserProfile && (
+                <Button variant="outline" onClick={handleDownloadHistory} className="w-full md:w-auto shrink-0 shadow-sm">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download History
+                </Button>
+              )}
             </div>
           </div>
           {user.bio && <CardDescription className="text-muted-foreground mt-3 text-sm sm:text-base bg-secondary/30 p-3 rounded-md">{user.bio}</CardDescription>}
@@ -168,7 +186,6 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
                 </div>
               ) : (
                 <div className="text-center py-8 bg-card rounded-lg shadow-sm border border-border/50">
-                    <Users className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                     <p className="text-muted-foreground">This user has no posts yet.</p>
                 </div>
               )}
@@ -200,7 +217,3 @@ export default function UserProfilePage({ params: paramsProp }: { params: { id: 
     </div>
   );
 }
-
-    
-
-    

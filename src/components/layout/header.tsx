@@ -10,30 +10,29 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 import { Menu, Home, ListChecks, PlusCircle, MessageSquare, Bell, UserCircle, LogIn, ShieldCheck } from 'lucide-react';
-import { mockUsers } from '@/lib/mock-data';
-
-const currentUser = mockUsers[0]; 
-const isAdmin = currentUser?.id === 'user1'; 
+import { useAuth } from '@/contexts/auth-context';
 
 const navItems: NavItem[] = [
   { title: 'Home', href: '/', icon: Home },
   { title: 'Requests', href: '/requests', icon: ListChecks },
   { title: 'Offers', href: '/offers', icon: ListChecks },
-  { title: 'Post New', href: '/post/new', icon: PlusCircle },
-  { title: 'Chat', href: '/chat', icon: MessageSquare },
-  { title: 'Notifications', href: '/notifications', icon: Bell },
 ];
 
-const authNavItems: NavItem[] = [
-  { title: 'Login', href: '/login', icon: LogIn }
-];
+const protectedNavItems: NavItem[] = [
+    { title: 'Post New', href: '/post/new', icon: PlusCircle },
+    { title: 'Chat', href: '/chat', icon: MessageSquare },
+    { title: 'Notifications', href: '/notifications', icon: Bell },
+]
 
-const adminNavItems: NavItem[] = [
-  { title: 'Admin', href: '/admin', icon: ShieldCheck }
-];
 
 export function Header() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  // For demo: make user 'user1' an admin visually if their name is Rahul
+  const isAdmin = user?.name?.includes('Rahul'); 
+
+  const allNavItems = user ? [...navItems, ...protectedNavItems] : navItems;
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -46,7 +45,7 @@ export function Header() {
         </Link>
         
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-          {navItems.map((item) => (
+          {allNavItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -58,7 +57,7 @@ export function Header() {
               {item.title}
             </Link>
           ))}
-          {isAdmin && currentUser && (
+          {isAdmin && user && (
              <Link
               href="/admin"
               className={cn(
@@ -72,9 +71,9 @@ export function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          {currentUser ? <UserNav /> : (
+          {user ? <UserNav /> : (
              <Link href="/login" passHref>
-              <Button variant="outline">
+              <Button>
                 <LogIn className="mr-2 h-4 w-4" /> Login
               </Button>
             </Link>
@@ -88,7 +87,7 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="left" className="w-[300px] sm:w-[400px] flex flex-col">
               <nav className="flex flex-col space-y-2 mt-8 flex-grow">
-                {navItems.map((item) => (
+                {allNavItems.map((item) => (
                   <Link
                     key={`mobile-${item.href}`}
                     href={item.href}
@@ -102,9 +101,9 @@ export function Header() {
                   </Link>
                 ))}
                 <hr className="my-2"/>
-                {currentUser && (
+                {user && (
                   <Link
-                      href={`/profile/${currentUser.id}`} 
+                      href={`/profile/${user.id}`} 
                       className={cn(
                         "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent hover:text-accent-foreground text-base",
                         pathname?.startsWith("/profile") ? "bg-accent text-accent-foreground" : "text-foreground/80"
@@ -114,7 +113,7 @@ export function Header() {
                       <span>Profile</span>
                   </Link>
                 )}
-                {currentUser && isAdmin && (
+                {user && isAdmin && (
                    <Link
                       href="/admin"
                       className={cn(
@@ -127,7 +126,7 @@ export function Header() {
                   </Link>
                 )}
               </nav>
-              {!currentUser && (
+              {!user && (
                 <div className="mt-auto mb-4">
                    <Link href="/login" passHref className="block">
                     <Button className="w-full text-base py-3" size="lg">

@@ -13,16 +13,29 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { mockUsers } from '@/lib/mock-data'; 
 import { User as UserIcon, LogOut, Settings, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getInitials } from '@/lib/utils';
-
-const currentUser = mockUsers[0]; 
-const isAdmin = currentUser?.id === 'user1';
+import { useAuth } from '@/contexts/auth-context';
+import { signOutUser } from '@/lib/firebase/auth';
+import { useRouter } from 'next/navigation';
 
 export function UserNav() {
+  const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
+  
+  // For demo: make user 'user1' an admin visually if their name is Rahul
+  const isAdmin = user?.name?.includes('Rahul');
+
+  const handleLogout = async () => {
+    await signOutUser();
+    toast({
+      title: "Logged Out",
+      description: "You have been successfully logged out.",
+    });
+    router.push('/');
+  };
 
   const handleActionClick = (e: React.MouseEvent, feature: string) => {
     e.preventDefault();
@@ -32,12 +45,8 @@ export function UserNav() {
     });
   };
 
-  if (!currentUser) {
-    return (
-       <Link href="/login">
-        <Button variant="outline">Login</Button>
-      </Link>
-    );
+  if (!user) {
+    return null; // The header will show a Login button
   }
 
   return (
@@ -46,26 +55,26 @@ export function UserNav() {
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
             <AvatarImage 
-              src={currentUser.avatarUrl} 
-              alt={currentUser.name} 
-              data-ai-hint={currentUser.dataAiHint || "profile person"}
+              src={user.avatarUrl} 
+              alt={user.name} 
+              data-ai-hint={user.dataAiHint || "profile person"}
             />
-            <AvatarFallback>{getInitials(currentUser.name)}</AvatarFallback>
+            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{currentUser.name}</p>
+            <p className="text-sm font-medium leading-none">{user.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {currentUser.postalCode}
+              {user.postalCode}
             </p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <Link href={`/profile/${currentUser.id}`} passHref>
+          <Link href={`/profile/${user.id}`} passHref>
             <DropdownMenuItem>
               <UserIcon className="mr-2 h-4 w-4" />
               <span>Profile</span>
@@ -89,7 +98,7 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={(e) => handleActionClick(e, 'Log out')}>
+        <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>
@@ -97,7 +106,3 @@ export function UserNav() {
     </DropdownMenu>
   );
 }
-
-    
-
-    
