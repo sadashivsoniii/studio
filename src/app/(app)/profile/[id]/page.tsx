@@ -16,33 +16,14 @@ import { StarRatingDisplay } from '@/components/star-rating-display';
 import { Progress } from "@/components/ui/progress";
 import type { Post } from '@/types';
 import { getInitials } from '@/lib/utils';
-import { useAuth } from '@/contexts/auth-context';
-import { useEffect, useState } from 'react';
 import type { User } from '@/types';
+import { notFound } from 'next/navigation';
 
 export default function UserProfilePage({ params }: { params: { id: string } }) {
-  const { user: currentUser } = useAuth();
-  const [user, setUser] = useState<User | null>(null);
-  const [userPosts, setUserPosts] = useState<Post[]>([]);
-  const [userReviewsReceived, setUserReviewsReceived] = useState<typeof mockReviews>([]);
-
-  useEffect(() => {
-    // In a real app, you would fetch this user's data from your database using the ID from the URL.
-    // For this demo, we find the user from mock data.
-    const foundUser = mockUsers.find(u => u.id === params.id);
-    if(foundUser) {
-      setUser(foundUser);
-      setUserPosts(mockPosts.filter(post => post.userId === foundUser.id));
-      setUserReviewsReceived(mockReviews.filter(review => review.revieweeId === foundUser.id));
-    } else {
-        // If user not in mock data (e.g. new Firebase user), create a temporary profile object
-        if (currentUser && currentUser.id === params.id) {
-            setUser(currentUser);
-        }
-    }
-  }, [params.id, currentUser]);
-
-
+  const user = mockUsers.find(u => u.id === params.id);
+  const userPosts = mockPosts.filter(post => post.userId === params.id);
+  const userReviewsReceived = mockReviews.filter(review => review.revieweeId === params.id);
+  
   if (!user) {
     return (
       <div className="text-center py-10">
@@ -52,7 +33,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
   }
 
   const userInitials = getInitials(user?.name);
-  const isCurrentUserProfile = currentUser?.id === user.id;
+  const isCurrentUserProfile = user.id === 'user1'; // Mock current user
 
   return (
     <div className="space-y-8">

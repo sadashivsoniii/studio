@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
-import { Menu, Home, ListChecks, PlusCircle, MessageSquare, Bell, UserCircle, LogIn, ShieldCheck } from 'lucide-react';
-import { useAuth } from '@/contexts/auth-context';
+import { Menu, Home, ListChecks, PlusCircle, MessageSquare, Bell, UserCircle, LogIn } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const navItems: NavItem[] = [
   { title: 'Home', href: '/', icon: Home },
@@ -23,12 +23,21 @@ const navItems: NavItem[] = [
 
 export function Header() {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { toast } = useToast();
   
-  // A simple way to check if the user is an admin for the demo
-  const isAdmin = user?.email === 'rahul@example.com'; // Replace with your admin logic
+  // This is a placeholder for auth state. 
+  // In a real app, this would come from a context or hook.
+  const isLoggedIn = false; 
 
-  const allNavItems = user ? navItems : navItems.filter(item => !['Post New', 'Chat', 'Notifications'].includes(item.title));
+  const handleAuthAction = (e: React.MouseEvent) => {
+      e.preventDefault();
+       toast({
+        title: "Backend Required",
+        description: "Login/logout functionality requires a backend connection.",
+      });
+  }
+
+  const allNavItems = isLoggedIn ? navItems : navItems.filter(item => !['Post New', 'Chat', 'Notifications'].includes(item.title));
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm">
@@ -53,21 +62,10 @@ export function Header() {
               {item.title}
             </Link>
           ))}
-           {isAdmin && user && (
-             <Link
-              href="/admin"
-              className={cn(
-                "transition-colors hover:text-foreground/80",
-                pathname === "/admin" ? "text-foreground" : "text-foreground/60"
-              )}
-            >
-              Admin
-            </Link>
-          )}
         </nav>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          {user ? <UserNav /> : (
+          {isLoggedIn ? <UserNav /> : (
              <Link href="/login" passHref>
               <Button>
                 <LogIn className="mr-2 h-4 w-4" /> Login
@@ -97,9 +95,9 @@ export function Header() {
                   </Link>
                 ))}
                 <hr className="my-2"/>
-                {user && (
+                {isLoggedIn && (
                   <Link
-                      href={`/profile/${user.id}`} 
+                      href="/profile/user1" // Mock link to a user profile
                       className={cn(
                         "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
                         pathname?.startsWith("/profile") ? "bg-accent" : "text-foreground/80"
@@ -109,20 +107,8 @@ export function Header() {
                       <span>Profile</span>
                   </Link>
                 )}
-                 {user && isAdmin && (
-                   <Link
-                      href="/admin"
-                      className={cn(
-                        "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
-                        pathname === "/admin" ? "bg-accent" : "text-foreground/80"
-                      )}
-                    >
-                      <ShieldCheck className="h-5 w-5" />
-                      <span>Admin Panel</span>
-                  </Link>
-                )}
               </nav>
-               {!user && (
+               {!isLoggedIn && (
                 <div className="mt-auto mb-4">
                    <Link href="/login" passHref>
                     <Button className="w-full">

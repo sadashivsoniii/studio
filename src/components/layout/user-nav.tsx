@@ -16,38 +16,37 @@ import {
 import { User as UserIcon, LogOut, Settings, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getInitials } from '@/lib/utils';
-import { useAuth } from '@/contexts/auth-context';
-import { signOutUser } from '@/lib/firebase/auth';
-import { useRouter } from 'next/navigation';
+import { mockUsers } from '@/lib/mock-data';
 
 export function UserNav() {
-  const { user } = useAuth();
   const { toast } = useToast();
-  const router = useRouter();
+  
+  // This is a placeholder for the authenticated user.
+  // In a real app, this would come from a context or hook.
+  const user = mockUsers.find(u => u.id === 'user1'); 
 
-  // A simple way to check if the user is an admin for the demo
-  const isAdmin = user?.email === 'rahul@example.com'; // Replace with your admin logic
-
-  const handleLogout = async () => {
-    await signOutUser();
-    toast({
-      title: "Logged Out",
-      description: "You have been successfully logged out.",
-    });
-    router.push('/');
-  };
-
-  const handleSettingsClick = (e: React.MouseEvent) => {
+  const handleActionClick = (e: React.MouseEvent) => {
     e.preventDefault();
     toast({
-      title: 'Feature in Progress',
-      description: 'The settings page is currently under development.',
+      title: "Backend Required",
+      description: "This action requires a backend connection. This feature is for demonstration.",
+    });
+  };
+
+  const handleLogout = (e: React.MouseEvent) => {
+    e.preventDefault();
+    toast({
+      title: "Logged Out (Demo)",
+      description: "You have been logged out. In a real app, you would be redirected.",
     });
   };
 
   if (!user) {
     return null; // The header will show a Login button
   }
+
+  // A simple way to check if the user is an admin for the demo
+  const isAdmin = user.name === 'Rahul';
 
   return (
     <DropdownMenu>
@@ -92,7 +91,7 @@ export function UserNav() {
             <LayoutDashboard className="mr-2 h-4 w-4" />
             <span>Dashboard</span>
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleSettingsClick}>
+          <DropdownMenuItem onClick={handleActionClick}>
             <Settings className="mr-2 h-4 w-4" />
             <span>Settings</span>
           </DropdownMenuItem>
