@@ -74,6 +74,14 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
                     </>
                   }
                 </div>
+                 <div className="flex items-center justify-center md:justify-start gap-4 mt-2">
+                    {typeof user.averageRating === 'number' && (
+                        <div className="flex items-center gap-1.5">
+                            <StarRatingDisplay rating={user.averageRating} />
+                            <span className="text-sm text-muted-foreground">({user.reviewCount || 0} reviews)</span>
+                        </div>
+                    )}
+                </div>
               </div>
             </div>
             <div className="flex gap-2 pt-4 md:pt-0">
@@ -94,20 +102,11 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
         <CardContent>
            {user.bio && <p className="text-center md:text-left text-muted-foreground max-w-prose mt-2">{user.bio}</p>}
            <div className="flex items-center justify-center md:justify-start gap-4 mt-4">
-              <div className="flex items-center gap-2">
-                {typeof user.averageRating === 'number' && (
-                  <StarRatingDisplay rating={user.averageRating} />
-                )}
-                <span className="text-sm text-muted-foreground">({user.reviewCount || 0} reviews)</span>
-              </div>
-              {typeof user.completionRate === 'number' && (
-                <div className="text-sm text-muted-foreground">|</div>
-              )}
                {typeof user.completionRate === 'number' && (
                 <div className="flex items-center gap-1 text-sm">
                   <Zap className="h-4 w-4 text-primary" />
                   <span className="font-semibold text-foreground">{(user.completionRate * 100).toFixed(0)}%</span>
-                  <span className="text-muted-foreground">Completion</span>
+                  <span className="text-muted-foreground">Completion Rate</span>
                 </div>
               )}
            </div>

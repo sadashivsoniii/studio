@@ -26,10 +26,10 @@ export function HowItWorks() {
             <h2 className="text-3xl font-bold font-headline mb-12">How It Works</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 relative">
                 {/* Dashed line for desktop */}
-                <div className="hidden md:block absolute top-1/2 left-0 w-full -translate-y-1/2">
+                <div className="hidden md:block absolute top-1/2 left-0 w-full -translate-y-1/2 mt-[-2rem]">
                     <div className="flex justify-center items-center">
-                        <div className="w-1/4 border-t-2 border-dashed border-border"></div>
-                        <div className="w-1/4 border-t-2 border-dashed border-border"></div>
+                        <div className="w-1/3 border-t-2 border-dashed border-border mx-4"></div>
+                        <div className="w-1/3 border-t-2 border-dashed border-border mx-4"></div>
                     </div>
                 </div>
 
