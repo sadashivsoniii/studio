@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { mockPosts, mockUsers } from "@/lib/mock-data";
-import { ArrowLeft, CalendarDays, Share2, MapPin, MessageSquare, Tag } from "lucide-react";
+import { ArrowLeft, CalendarDays, Share2, MapPin, MessageSquare, Tag, Phone } from "lucide-react";
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { getInitials } from '@/lib/utils';
@@ -44,6 +44,13 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
       description: "The link to this post has been copied to your clipboard.",
     });
   };
+  
+  const handleCall = () => {
+      toast({
+          title: "Feature not available",
+          description: "Calling is not yet implemented in this demo."
+      })
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:space-y-0">
@@ -120,11 +127,16 @@ export default function PostDetailPage({ params }: { params: { id: string } }) {
               )}
           </CardContent>
           <CardFooter className="flex-col gap-2">
-              <Button className="w-full" asChild>
-                <Link href="/chat">
-                  <MessageSquare className="mr-2 h-4 w-4" /> Contact {user?.name?.split(' ')[0] || 'User'}
-                </Link>
-              </Button>
+              <div className="w-full flex gap-2">
+                  <Button className="w-full" onClick={handleCall}>
+                      <Phone className="mr-2 h-4 w-4" /> Call
+                  </Button>
+                  <Button className="w-full" asChild variant="outline">
+                    <Link href="/chat">
+                      <MessageSquare className="mr-2 h-4 w-4" /> Chat
+                    </Link>
+                  </Button>
+              </div>
                <Button variant="outline" className="w-full" onClick={handleShare}>
                 <Share2 className="mr-2 h-4 w-4" /> Share
               </Button>
