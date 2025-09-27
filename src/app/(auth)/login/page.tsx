@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from '@/contexts/auth-context';
 import { signInWithGoogle, signInWithEmail } from '@/lib/firebase/auth';
 import { useState } from "react";
-import Image from "next/image";
 import { NeighborlyLogo } from "@/components/icons/logo";
 import { Loader2 } from "lucide-react";
 
@@ -43,6 +42,7 @@ export default function LoginPage() {
             description: "Could not sign in with Google. Please try again.",
             variant: "destructive",
         });
+    } finally {
         setIsSubmitting(false);
     }
   };
@@ -68,7 +68,8 @@ export default function LoginPage() {
             description: "Invalid email or password. Please try again.",
             variant: "destructive",
         });
-       setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
     }
   }
 

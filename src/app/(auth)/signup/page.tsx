@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { signInWithGoogle, createUserWithEmail } from "@/lib/firebase/auth";
 import { useState } from "react";
-import Image from "next/image";
 import { NeighborlyLogo } from "@/components/icons/logo";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
@@ -43,7 +42,8 @@ export default function SignupPage() {
         description: "Could not sign up with Google. Please try again.",
         variant: "destructive",
       });
-      setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
     }
   };
 
@@ -68,7 +68,8 @@ export default function SignupPage() {
         description: "Could not create an account. The email might already be in use.",
         variant: "destructive",
       });
-      setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
     }
   }
 
