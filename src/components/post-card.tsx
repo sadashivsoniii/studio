@@ -23,6 +23,8 @@ export function PostCard({ post }: PostCardProps) {
 
   const userInitials = getInitials(user.name);
   const categoryColor = getCategoryColor(post.category);
+  
+  const isValidDate = post.scheduledTime && !isNaN(new Date(post.scheduledTime).getTime());
 
   return (
     <Card 
@@ -53,7 +55,15 @@ export function PostCard({ post }: PostCardProps) {
         <p className="text-sm text-muted-foreground line-clamp-2">{post.description}</p>
         <div className="flex items-center text-xs text-muted-foreground mt-3 gap-4">
             {post.postalCode && <div className="flex items-center gap-1"><MapPin className="h-3 w-3"/>{post.postalCode}</div>}
-            {post.scheduledTime && <div className="flex items-center gap-1"><CalendarDays className="h-3 w-3"/>{formatDistanceToNow(new Date(post.scheduledTime), { addSuffix: true })}</div>}
+            {post.scheduledTime && (
+              <div className="flex items-center gap-1">
+                <CalendarDays className="h-3 w-3"/>
+                {isValidDate 
+                  ? formatDistanceToNow(new Date(post.scheduledTime), { addSuffix: true })
+                  : post.scheduledTime
+                }
+              </div>
+            )}
         </div>
       </CardContent>
       <CardFooter className="flex justify-between items-center pt-4 mt-auto bg-secondary/30 px-6 py-3">
