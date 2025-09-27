@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import './globals.css';
 import { Poppins, PT_Sans } from 'next/font/google';
 import { cn } from '@/lib/utils';
+import { AuthContextProvider } from '@/contexts/auth-context';
 
 // Font setup
 const fontPoppins = Poppins({
@@ -47,7 +48,9 @@ export default function RootLayout({
         <meta name="theme-color" content="#42A5F5" />
       </head>
       <body className="font-body antialiased h-full bg-background text-foreground">
-        {children}
+        <AuthContextProvider>
+          {children}
+        </AuthContextProvider>
         <Toaster />
       </body>
     </html>

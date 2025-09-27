@@ -5,16 +5,39 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/auth-context";
+import { signInWithGoogle } from "@/lib/firebase/auth";
 
 export default function SignupPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const { user, loading } = useAuth();
 
-  const handleGoogleSignUp = (e: React.MouseEvent) => {
-    e.preventDefault();
-    toast({
-        title: "Backend Required",
-        description: "Account creation requires a backend. This feature is for demonstration.",
-    });
+  const handleGoogleSignUp = async () => {
+    const firebaseUser = await signInWithGoogle();
+    if (firebaseUser) {
+      toast({
+        title: "Account Created!",
+        description: `Welcome to Neighborly, ${firebaseUser.displayName}!`,
+      });
+      router.push('/');
+    } else {
+       toast({
+        title: "Sign-up Failed",
+        description: "Could not sign up with Google. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (loading) {
+      return <div>Loading...</div>;
+  }
+
+  if (user) {
+      router.push('/');
+      return null;
   }
 
   return (

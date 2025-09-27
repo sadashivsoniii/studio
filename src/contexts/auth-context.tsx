@@ -17,10 +17,14 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 async function getUserProfile(userId: string): Promise<User | null> {
-  const userDocRef = doc(db, 'users', userId);
-  const userDoc = await getDoc(userDocRef);
-  if (userDoc.exists()) {
-    return userDoc.data() as User;
+  try {
+    const userDocRef = doc(db, 'users', userId);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists()) {
+      return { id: userDoc.id, ...userDoc.data() } as User;
+    }
+  } catch (error) {
+    console.error("Error fetching user profile:", error);
   }
   return null;
 }
@@ -30,7 +34,8 @@ async function createUserProfile(firebaseUser: FirebaseUser): Promise<User> {
         id: firebaseUser.uid,
         name: firebaseUser.displayName || "New Neighbor",
         email: firebaseUser.email || "",
-        avatarUrl: firebaseUser.photoURL || undefined,
+        avatarUrl: firebaseUser.photoURL || `https://i.pravatar.cc/150?u=${firebaseUser.uid}`,
+        dataAiHint: 'profile person',
         postalCode: '90210', // Default postal code, should prompt user to update
         bio: 'Welcome to Neighborly! Tell your community a bit about yourself.',
         verified: false, // Default to not verified
@@ -38,8 +43,12 @@ async function createUserProfile(firebaseUser: FirebaseUser): Promise<User> {
         averageRating: 0,
         completionRate: 0,
     };
-    const userDocRef = doc(db, 'users', firebaseUser.uid);
-    await setDoc(userDocRef, newUser);
+    try {
+      const userDocRef = doc(db, 'users', firebaseUser.uid);
+      await setDoc(userDocRef, newUser);
+    } catch (error) {
+      console.error("Error creating user profile:", error);
+    }
     return newUser;
 }
 
@@ -96,11 +105,4 @@ export function useAuth() {
     throw new Error('useAuth must be used within an AuthContextProvider');
   }
   return context;
-}
-
-// Add email to user type
-declare module '@/types' {
-    interface User {
-        email?: string;
-    }
 }

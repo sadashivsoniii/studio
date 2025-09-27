@@ -16,37 +16,39 @@ import {
 import { User as UserIcon, LogOut, Settings, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getInitials } from '@/lib/utils';
-import { mockUsers } from '@/lib/mock-data';
+import { useAuth } from '@/contexts/auth-context';
+import { signOutUser } from '@/lib/firebase/auth';
+import { useRouter } from 'next/navigation';
 
 export function UserNav() {
   const { toast } = useToast();
-  
-  // This is a placeholder for the authenticated user.
-  // In a real app, this would come from a context or hook.
-  const user = mockUsers.find(u => u.id === 'user1'); 
+  const router = useRouter();
+  const { user, firebaseUser } = useAuth();
 
   const handleActionClick = (e: React.MouseEvent) => {
     e.preventDefault();
     toast({
-      title: "Backend Required",
-      description: "This action requires a backend connection. This feature is for demonstration.",
+      title: "Feature in Progress",
+      description: "This functionality is not yet implemented.",
     });
   };
 
-  const handleLogout = (e: React.MouseEvent) => {
+  const handleLogout = async (e: React.MouseEvent) => {
     e.preventDefault();
+    await signOutUser();
     toast({
-      title: "Logged Out (Demo)",
-      description: "You have been logged out. In a real app, you would be redirected.",
+      title: "Logged Out",
+      description: "You have been successfully logged out.",
     });
+    router.push('/');
   };
 
-  if (!user) {
-    return null; // The header will show a Login button
+  if (!user || !firebaseUser) {
+    return null; // Should be handled by the header, which will show a Login button
   }
 
   // A simple way to check if the user is an admin for the demo
-  const isAdmin = user.name === 'Rahul';
+  const isAdmin = user.email === 'rahul@example.com'; // Use email or a custom claim in a real app
 
   return (
     <DropdownMenu>
@@ -67,7 +69,7 @@ export function UserNav() {
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">{user.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.postalCode}
+              {user.email}
             </p>
           </div>
         </DropdownMenuLabel>

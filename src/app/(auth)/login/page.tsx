@@ -7,28 +7,38 @@ import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { useAuth } from '@/contexts/auth-context';
+import { signInWithGoogle } from '@/lib/firebase/auth';
 
 export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const { user, loading } = useAuth();
 
-  const handleFeatureInProgress = (featureName: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    toast({
-      title: "Feature in Progress",
-      description: `The "${featureName}" functionality is not yet implemented. This is a placeholder.`,
-    });
+  const handleGoogleSignIn = async () => {
+    const firebaseUser = await signInWithGoogle();
+    if (firebaseUser) {
+      toast({
+        title: "Signed In Successfully!",
+        description: `Welcome back, ${firebaseUser.displayName || 'friend'}!`,
+      });
+      router.push('/');
+    } else {
+        toast({
+            title: "Sign-in Failed",
+            description: "Could not sign in with Google. Please try again.",
+            variant: "destructive",
+        });
+    }
   };
-  
-  const handleGoogleSignIn = (e: React.MouseEvent) => {
-    e.preventDefault();
-    toast({
-        title: "Backend Required",
-        description: "Signing in requires a backend. This feature is for demonstration.",
-    });
-    // In a real app, you'd navigate to a user's profile page upon success.
-    // For now, let's just go home.
-    router.push('/');
+
+  if (loading) {
+      return <div>Loading...</div>; // Or a spinner component
+  }
+
+  if (user) {
+      router.push('/'); // Redirect if already logged in
+      return null;
   }
 
   return (
@@ -38,7 +48,6 @@ export default function LoginPage() {
         <CardDescription>Log in to continue to Neighborly</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Placeholder for Email/Password form */}
         <div className="space-y-2">
             <p className="text-center text-sm text-muted-foreground">Sign in with your social account</p>
             <Button onClick={handleGoogleSignIn} className="w-full">

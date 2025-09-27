@@ -5,6 +5,7 @@ import { Briefcase, GraduationCap, HandCoins, Wrench, SearchCode, Home, Sprout, 
 export type User = {
   id: string;
   name: string;
+  email?: string;
   avatarUrl?: string;
   dataAiHint?: string;
   postalCode: string;

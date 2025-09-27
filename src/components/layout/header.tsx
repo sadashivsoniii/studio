@@ -10,12 +10,15 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 import { Menu, Home, ListChecks, PlusCircle, MessageSquare, Bell, UserCircle, LogIn } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/auth-context';
 
 const navItems: NavItem[] = [
   { title: 'Home', href: '/', icon: Home },
   { title: 'Requests', href: '/requests', icon: ListChecks },
   { title: 'Offers', href: '/offers', icon: ListChecks },
+];
+
+const protectedNavItems: NavItem[] = [
   { title: 'Post New', href: '/post/new', icon: PlusCircle },
   { title: 'Chat', href: '/chat', icon: MessageSquare },
   { title: 'Notifications', href: '/notifications', icon: Bell },
@@ -23,21 +26,9 @@ const navItems: NavItem[] = [
 
 export function Header() {
   const pathname = usePathname();
-  const { toast } = useToast();
+  const { user, loading } = useAuth();
   
-  // This is a placeholder for auth state. 
-  // In a real app, this would come from a context or hook.
-  const isLoggedIn = false; 
-
-  const handleAuthAction = (e: React.MouseEvent) => {
-      e.preventDefault();
-       toast({
-        title: "Backend Required",
-        description: "Login/logout functionality requires a backend connection.",
-      });
-  }
-
-  const allNavItems = isLoggedIn ? navItems : navItems.filter(item => !['Post New', 'Chat', 'Notifications'].includes(item.title));
+  const allNavItems = user ? [...navItems, ...protectedNavItems] : navItems;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm">
@@ -65,12 +56,14 @@ export function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          {isLoggedIn ? <UserNav /> : (
+          {!loading && (
+            user ? <UserNav /> : (
              <Link href="/login" passHref>
               <Button>
                 <LogIn className="mr-2 h-4 w-4" /> Login
               </Button>
             </Link>
+            )
           )}
           <Sheet>
             <SheetTrigger asChild>
@@ -95,9 +88,9 @@ export function Header() {
                   </Link>
                 ))}
                 <hr className="my-2"/>
-                {isLoggedIn && (
+                {user && (
                   <Link
-                      href="/profile/user1" // Mock link to a user profile
+                      href={`/profile/${user.id}`}
                       className={cn(
                         "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
                         pathname?.startsWith("/profile") ? "bg-accent" : "text-foreground/80"
@@ -108,7 +101,7 @@ export function Header() {
                   </Link>
                 )}
               </nav>
-               {!isLoggedIn && (
+               {!user && !loading && (
                 <div className="mt-auto mb-4">
                    <Link href="/login" passHref>
                     <Button className="w-full">
