@@ -22,6 +22,11 @@ export default function HomePage() {
       <Hero />
       
       <HowItWorks />
+
+      {/* AI Suggestions */}
+      <section>
+        <AiSuggestions />
+      </section>
       
       {/* Categories Section */}
       <section>
@@ -44,11 +49,6 @@ export default function HomePage() {
                 <Link href="/categories">View All Categories</Link>
             </Button>
         </div>
-      </section>
-      
-      {/* AI Suggestions */}
-      <section>
-        <AiSuggestions />
       </section>
 
       {/* Recent Requests Section */}
