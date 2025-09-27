@@ -66,6 +66,8 @@ export type Post = {
   isModeratedDemo?: boolean; // For client-side admin demo
 };
 
+export type Sentiment = 'positive' | 'negative' | 'neutral';
+
 export type Review = {
   id: string;
   postId: string;
@@ -75,17 +77,8 @@ export type Review = {
   comment: string;
   createdAt: string; // ISO string
   reviewer?: User; // The user object of the person who wrote the review
+  sentiment?: Sentiment; // Optional sentiment
 };
-
-export type Sentiment = 'positive' | 'negative' | 'neutral';
-
-// Add the sentiment to the Review type
-declare module '@/types' {
-    interface Review {
-        sentiment?: Sentiment;
-    }
-}
-
 
 export type NavItem = {
   title: string;

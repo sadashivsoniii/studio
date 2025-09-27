@@ -73,7 +73,7 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] p-4">
-      <Card className="w-full max-w-2xl shadow-xl flex flex-col h-[70vh]">
+      <Card className="w-full max-w-2xl shadow-xl flex flex-col h-[70vh] bg-card/80 backdrop-blur-sm">
         <CardHeader className="border-b">
           <div className="flex items-center space-x-3 p-1 sm:p-2">
             <Avatar className="h-10 w-10">
@@ -84,8 +84,8 @@ export default function ChatPage() {
                 <CardTitle className="font-headline text-lg">{otherUser?.name || "Neighbor"}</CardTitle>
                 <div className="flex items-center text-xs text-muted-foreground">
                   <span className="relative flex h-2.5 w-2.5 mr-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success-foreground"></span>
                   </span>
                   Online
                 </div>
@@ -103,7 +103,7 @@ export default function ChatPage() {
                       <AvatarFallback>{msg.name?.charAt(0)}</AvatarFallback>
                     </Avatar>
                   )}
-                  <div className={`max-w-[70%] p-3 rounded-lg shadow-sm ${msg.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
+                  <div className={`max-w-[70%] p-3 rounded-lg shadow-sm ${msg.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>
                     <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
                     <p className={`text-xs mt-1 ${msg.sender === 'user' ? 'text-primary-foreground/70 text-right' : 'text-muted-foreground text-left'}`}>{msg.timestamp}</p>
                   </div>
@@ -121,7 +121,7 @@ export default function ChatPage() {
                       <AvatarImage src={otherUser?.avatarUrl} alt={otherUser?.name} data-ai-hint="profile person" />
                       <AvatarFallback>{otherUser?.name?.charAt(0)}</AvatarFallback>
                     </Avatar>
-                   <div className="max-w-[70%] p-3 rounded-lg shadow-sm bg-secondary flex items-center space-x-1">
+                   <div className="max-w-[70%] p-3 rounded-lg shadow-sm bg-card flex items-center space-x-1">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground"/>
                       <span className="text-sm text-muted-foreground">Typing...</span>
                    </div>

@@ -62,12 +62,12 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <section>
-        <h1 className="text-3xl font-bold font-headline mb-2">Admin Dashboard</h1>
+        <h1 className="text-3xl font-bold font-headline mb-2 text-primary">Admin Dashboard</h1>
         <p className="text-muted-foreground">Manage users, content, and platform settings.</p>
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="shadow-md hover:shadow-lg transition-shadow">
+        <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Users</CardTitle>
             <Users className="h-5 w-5 text-muted-foreground" />
@@ -79,7 +79,7 @@ export default function AdminDashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="shadow-md hover:shadow-lg transition-shadow">
+        <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
             <FileText className="h-5 w-5 text-muted-foreground" />
@@ -91,7 +91,7 @@ export default function AdminDashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="shadow-md hover:shadow-lg transition-shadow">
+        <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Reported Content</CardTitle>
             <ShieldAlert className="h-5 w-5 text-destructive" />
@@ -104,7 +104,7 @@ export default function AdminDashboardPage() {
              <Button variant="outline" size="xs" className="w-full text-xs">View Reports</Button>
            </CardFooter>
         </Card>
-         <Card className="shadow-md hover:shadow-lg transition-shadow">
+         <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Platform Analytics</CardTitle>
             <BarChart3 className="h-5 w-5 text-muted-foreground" />
@@ -117,7 +117,7 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle>Recent Users</CardTitle>
             <CardDescription>Overview of the latest registered users.</CardDescription>
@@ -149,7 +149,7 @@ export default function AdminDashboardPage() {
                       {user.isBannedDemo ? (
                          <Badge variant="destructive"><Ban className="h-3 w-3 mr-1"/>Banned</Badge>
                       ) : user.verified ? 
-                        <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white"><CheckCircle className="h-3 w-3 mr-1"/>Verified</Badge> : 
+                        <Badge variant="success"><CheckCircle className="h-3 w-3 mr-1"/>Verified</Badge> : 
                         <Badge variant="secondary">Not Verified</Badge>
                       }
                     </TableCell>
@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10">
+                          <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
                             <Ban className="h-3 w-3"/>
                           </Button>
                         </AlertDialogTrigger>
@@ -187,7 +187,7 @@ export default function AdminDashboardPage() {
           </CardFooter>
         </Card>
 
-        <Card className="shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle>Recent Posts</CardTitle>
             <CardDescription>Latest requests and offers on the platform.</CardDescription>
@@ -221,7 +221,7 @@ export default function AdminDashboardPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                           <Button variant="outline" size="sm" className="text-yellow-600 hover:bg-yellow-500/10">
+                           <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
                             <AlertTriangle className="h-3 w-3"/>
                           </Button>
                         </AlertDialogTrigger>
@@ -234,7 +234,7 @@ export default function AdminDashboardPage() {
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleModeratePost(post.id)} className="bg-yellow-500 hover:bg-yellow-600 text-white">Confirm Moderation</AlertDialogAction>
+                            <AlertDialogAction onClick={() => handleModeratePost(post.id)} className="bg-destructive hover:bg-destructive/90">Confirm Moderation</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>

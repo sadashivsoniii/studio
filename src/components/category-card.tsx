@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import type { CategoryInfo } from '@/types';
+import { getCategoryColor } from '@/lib/utils';
 
 interface CategoryCardProps {
   category: CategoryInfo;
@@ -9,13 +10,14 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category }: CategoryCardProps) {
   const IconComponent = category.icon;
+  const color = getCategoryColor(category.name);
 
   return (
     <Link href={`/posts?category=${encodeURIComponent(category.name)}`} passHref>
-      <Card className="group shadow-md hover:shadow-lg transition-shadow cursor-pointer h-full">
+      <Card className="group shadow-md hover:shadow-lg transition-all duration-300 ease-in-out cursor-pointer h-full border-b-4" style={{borderBottomColor: color}}>
         <CardContent className="flex flex-col items-center justify-center text-center p-4 h-full">
           {IconComponent && (
-            <div className="mb-2 p-3 bg-primary/10 rounded-full text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+            <div className="mb-3 p-3 bg-secondary rounded-full text-primary group-hover:scale-110 transition-transform">
               <IconComponent className="h-8 w-8" />
             </div>
           )}
