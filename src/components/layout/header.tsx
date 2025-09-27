@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { NeighborlyLogo } from '@/components/icons/logo';
 import { UserNav } from '@/components/layout/user-nav';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 import { Menu, Home, ListChecks, PlusCircle, MessageSquare, Bell, UserCircle, LogIn } from 'lucide-react';
@@ -31,11 +31,11 @@ export function Header() {
   const allNavItems = user ? [...navItems, ...protectedNavItems] : navItems;
 
   return (
-    <header className="w-full bg-background">
+    <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/95 shadow-sm backdrop-blur-sm">
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <NeighborlyLogo className="h-6 w-6 text-primary" />
-          <span className="hidden font-bold font-headline sm:inline-block text-primary">
+          <span className="hidden font-bold font-headline text-xl sm:inline-block text-primary">
             Neighborly
           </span>
         </Link>
@@ -46,8 +46,8 @@ export function Header() {
               key={item.href}
               href={item.href}
               className={cn(
-                "transition-colors hover:text-foreground/80",
-                pathname === item.href ? "text-foreground" : "text-foreground/60",
+                "transition-colors hover:text-primary",
+                pathname === item.href ? "text-primary font-semibold" : "text-muted-foreground",
               )}
             >
               {item.title}
@@ -55,7 +55,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2">
           {!loading && (
             user ? <UserNav /> : (
              <Link href="/login" passHref>
@@ -72,15 +72,23 @@ export function Header() {
                 <span className="sr-only">Toggle Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] sm:w-[400px] flex flex-col">
-              <nav className="flex flex-col space-y-2 mt-8 flex-grow">
+            <SheetContent side="left" className="w-[300px] sm:w-[400px] flex flex-col p-0">
+               <SheetHeader className="border-b p-4">
+                 <Link href="/" className="flex items-center space-x-2">
+                  <NeighborlyLogo className="h-6 w-6 text-primary" />
+                  <span className="font-bold font-headline text-xl text-primary">
+                    Neighborly
+                  </span>
+                </Link>
+              </SheetHeader>
+              <nav className="flex flex-col space-y-2 p-4 flex-grow">
                 {allNavItems.map((item) => (
                   <Link
                     key={`mobile-${item.href}`}
                     href={item.href}
                     className={cn(
                       "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
-                      pathname === item.href ? "bg-accent" : "text-foreground/80",
+                      pathname === item.href ? "bg-accent text-primary font-semibold" : "text-foreground/80",
                     )}
                   >
                     {item.icon && <item.icon className="h-5 w-5" />}
@@ -93,7 +101,7 @@ export function Header() {
                       href={`/profile/${user.id}`}
                       className={cn(
                         "flex items-center space-x-3 rounded-md p-3 transition-colors hover:bg-accent",
-                        pathname?.startsWith("/profile") ? "bg-accent" : "text-foreground/80"
+                        pathname?.startsWith("/profile") ? "bg-accent text-primary font-semibold" : "text-foreground/80"
                       )}
                     >
                       <UserCircle className="h-5 w-5" />
@@ -102,7 +110,7 @@ export function Header() {
                 )}
               </nav>
                {!user && !loading && (
-                <div className="mt-auto mb-4">
+                <div className="mt-auto p-4 border-t">
                    <Link href="/login" passHref>
                     <Button className="w-full">
                       <LogIn className="mr-2 h-4 w-4" /> Login / Sign Up
