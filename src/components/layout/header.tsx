@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 import { Menu, Home, ListChecks, PlusCircle, MessageSquare, Bell, UserCircle, LogIn } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
+import { useState, useEffect } from 'react';
 
 const navItems: NavItem[] = [
   { title: 'Home', href: '/', icon: Home },
@@ -24,14 +25,73 @@ const protectedNavItems: NavItem[] = [
   { title: 'Notifications', href: '/notifications', icon: Bell },
 ];
 
+function useHeaderVisibility() {
+  const [isHeaderVisible, setHeaderVisible] = useState(true);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    let mouseInTopArea = false;
+    let hideTimeout: NodeJS.Timeout;
+
+    const handleMouseMove = (event: MouseEvent) => {
+        if (event.clientY < 80) { // If mouse is in top 80px
+            if (!mouseInTopArea) {
+                mouseInTopArea = true;
+                setHeaderVisible(true);
+                clearTimeout(hideTimeout);
+            }
+        } else {
+            if (mouseInTopArea) {
+                mouseInTopArea = false;
+                // Only hide if not at top of page
+                if (window.scrollY > 0) {
+                   hideTimeout = setTimeout(() => setHeaderVisible(false), 500);
+                }
+            }
+        }
+    };
+    
+    const handleScroll = () => {
+        if(mouseInTopArea) return; // Don't hide if mouse is at top
+
+        if (window.scrollY <= 10) {
+            setHeaderVisible(true);
+        } else if (window.scrollY > lastScrollY) {
+            // Scrolling down
+            setHeaderVisible(false);
+        } else {
+            // Scrolling up
+            setHeaderVisible(true);
+        }
+        lastScrollY = window.scrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+        window.removeEventListener('scroll', handleScroll);
+        window.removeEventListener('mousemove', handleMouseMove);
+        clearTimeout(hideTimeout);
+    };
+  }, []);
+
+  return isHeaderVisible;
+}
+
+
 export function Header() {
   const pathname = usePathname();
   const { user, loading } = useAuth();
+  const isHeaderVisible = useHeaderVisibility();
   
   const allNavItems = user ? [...navItems, ...protectedNavItems] : navItems;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/95 shadow-sm backdrop-blur-sm">
+    <header className={cn(
+        "fixed top-0 z-40 w-full border-b border-border/40 bg-background/95 shadow-sm backdrop-blur-sm transition-transform duration-300 ease-in-out",
+        isHeaderVisible ? "translate-y-0" : "-translate-y-full"
+      )}>
       <div className="container flex h-16 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <NeighborlyLogo className="h-6 w-6 text-primary" />
